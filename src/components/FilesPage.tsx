@@ -88,6 +88,11 @@ const FilesPage: React.FC = () => {
                     dataIndex='download_count'
                     key='download_count'
                     width={110}
+                    render={(_, { download_count, max_downloads }: FileShareVO) =>
+                        <div style={{whiteSpace: 'nowrap'}}>
+                            {max_downloads === null ? download_count : `${download_count} / ${max_downloads}`}
+                        </div>
+                    }
                 />
                 <Column
                     <FileShareVO>

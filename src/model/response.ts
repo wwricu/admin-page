@@ -65,5 +65,6 @@ export interface FileShareVO {
     size: number
     expire_at: string
     download_count: number
+    max_downloads: number | null
     create_time: string
 }
