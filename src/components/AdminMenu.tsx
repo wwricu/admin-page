@@ -5,7 +5,8 @@ import {
     TagsOutlined,
     MenuOutlined,
     DeleteOutlined, PlusOutlined,
-    ExclamationCircleFilled
+    ExclamationCircleFilled,
+    CloudUploadOutlined
 } from '@ant-design/icons'
 import {Button, Divider, Flex, Input, Menu, message, Modal, Popover} from 'antd'
 import {Link, useLocation, useNavigate} from "react-router-dom"
@@ -115,6 +116,11 @@ const AdminMenu: React.FC = () => {
                         key: 'trash',
                         icon: <DeleteOutlined/>,
                         label: <Link to='/trash'>Trash</Link>,
+                    },
+                    {
+                        key: 'files',
+                        icon: <CloudUploadOutlined/>,
+                        label: <Link to='/files'>Files</Link>,
                     },
 
                     {

@@ -58,3 +58,12 @@ export interface SessionVO {
     ua: string
     last_active: string
 }
+
+export interface FileShareVO {
+    key: string
+    filename: string
+    size: number
+    expire_at: string
+    download_count: number
+    create_time: string
+}

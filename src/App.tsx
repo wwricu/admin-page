@@ -16,6 +16,7 @@ const LazyLoginPage = React.lazy(() => import("./components/LoginPage.tsx"))
 const LazyManagement = React.lazy(() => import("./components/ManagePage.tsx"))
 const LazyMenu = React.lazy(() => import("./components/AdminMenu.tsx"))
 const LazyTrashBinPage = React.lazy(() => import("./components/TrashBinPage.tsx"))
+const LazyFilesPage = React.lazy(() => import("./components/FilesPage.tsx"))
 
 const RefreshProvider = ({ children }: { children: ReactNode }) => {
     const [key, setKey] = useState(false)
@@ -108,6 +109,7 @@ export const router = createBrowserRouter([
             {path: 'management', element: suspend(<LazyManagement/>)},
             {path: 'edit/:id', element: suspend(<LazyEditor/>)},
             {path: 'trash', element: suspend(<LazyTrashBinPage/>)},
+            {path: 'files', element: suspend(<LazyFilesPage/>)},
         ],
     },
 ])
