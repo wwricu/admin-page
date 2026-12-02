@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
-import {Button, Flex, Input, message, Modal, Popconfirm, Table, Tooltip} from 'antd'
+import {Button, message, Popconfirm, Table, Tooltip} from 'antd'
 import {FileShareVO} from "@/model/response.ts"
-import {fileDeleteAPI, fileListAPI, fileSetPasscodeAPI} from "@/api/file.ts"
+import {fileDeleteAPI, fileListAPI} from "@/api/file.ts"
 
 const {Column} = Table
 
@@ -26,8 +26,6 @@ const FilesPage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [fileShareVOList, setFileShareVOList] = useState<FileShareVO[]>([])
     const [loading, setLoading] = useState(false)
-    const [passcodeOpen, setPasscodeOpen] = useState(false)
-    const [passcode, setPasscode] = useState('')
 
     const getAllFileShareVO = () => {
         setLoading(true)
@@ -43,14 +41,6 @@ const FilesPage: React.FC = () => {
     return (
         <div>
             {messageContextHolder}
-            <Flex style={{padding: 16}} gap='small'>
-                <Button onClick={() => {
-                    setPasscode('')
-                    setPasscodeOpen(true)
-                }}>
-                    Rotate passcode
-                </Button>
-            </Flex>
             <Table
                 <FileShareVO>
                 size={'small'}
@@ -137,28 +127,6 @@ const FilesPage: React.FC = () => {
                     )}
                 />
             </Table>
-            <Modal
-                title='Rotate passcode'
-                open={passcodeOpen}
-                onCancel={() => setPasscodeOpen(false)}
-                onOk={() => {
-                    if (passcode.length < 8) {
-                        messageApi.error('Passcode must be at least 8 characters').then()
-                        return
-                    }
-                    fileSetPasscodeAPI({passcode}).then(() => {
-                        messageApi.success('Passcode rotated').then()
-                        setPasscodeOpen(false)
-                    }).catch(() => {})
-                }}
-            >
-                <Input.Password
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder='New passcode, at least 8 characters'
-                    style={{ marginTop: 12, marginBottom: 12 }}
-                />
-            </Modal>
         </div>
     )
 }

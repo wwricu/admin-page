@@ -39,7 +39,3 @@ export interface TrashBinRO {
     type: EntityTypeEnum
     delete?: boolean
 }
-
-export interface FilePasscodeRO {
-    passcode: string
-}
