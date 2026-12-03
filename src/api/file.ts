@@ -1,8 +1,8 @@
 import {http} from "@/common.ts"
-import {FileShareVO} from "@/model/response.ts"
+import {FileInfoVO} from "@/model/response.ts"
 
 export const fileListAPI = () => {
-    return http.get<FileShareVO[]>('/file/list')
+    return http.get<FileInfoVO[]>('/file/list')
 }
 
 export const fileDeleteAPI = (key: string) => {

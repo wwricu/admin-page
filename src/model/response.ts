@@ -59,7 +59,7 @@ export interface SessionVO {
     last_active: string
 }
 
-export interface FileShareVO {
+export interface FileInfoVO {
     key: string
     filename: string
     size: number
