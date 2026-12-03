@@ -63,8 +63,7 @@ export interface FileShareVO {
     key: string
     filename: string
     size: number
-    expire_at: string
-    download_count: number
-    max_downloads: number | null
+    expire_time: string
+    downloads: number | null
     create_time: string
 }

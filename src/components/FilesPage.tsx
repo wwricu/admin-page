@@ -1,15 +1,13 @@
 import React, {useEffect, useState} from 'react'
-import {Button, message, Popconfirm, Table, Tooltip} from 'antd'
+import {Button, Flex, message, Popconfirm, Table, Tooltip} from 'antd'
 import {FileShareVO} from "@/model/response.ts"
 import {fileDeleteAPI, fileListAPI} from "@/api/file.ts"
 
 const {Column} = Table
 
-const GB = 1024 ** 3
-
 const formatSize = (size: number): string => {
-    if (size >= GB) {
-        return `${(size / GB).toFixed(2)} GB`
+    if (size >= 1024 ** 3) {
+        return `${(size / 1024 ** 3).toFixed(2)} GB`
     }
     if (size >= 1024 * 1024) {
         return `${(size / 1024 / 1024).toFixed(1)} MB`
@@ -75,23 +73,23 @@ const FilesPage: React.FC = () => {
                 <Column
                     <FileShareVO>
                     title='Downloads'
-                    dataIndex='download_count'
-                    key='download_count'
+                    dataIndex='downloads'
+                    key='downloads'
                     width={110}
-                    render={(_, { download_count, max_downloads }: FileShareVO) =>
+                    render={(_, { downloads }: FileShareVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>
-                            {max_downloads === null ? download_count : `${download_count} / ${max_downloads}`}
+                            {downloads === null ? '∞' : downloads}
                         </div>
                     }
                 />
                 <Column
                     <FileShareVO>
                     title='Expires'
-                    dataIndex='expire_at'
-                    key='expire_at'
+                    dataIndex='expire_time'
+                    key='expire_time'
                     width={150}
-                    render={(_, { expire_at }: FileShareVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{formatTime(expire_at)}</div>
+                    render={(_, { expire_time }: FileShareVO) =>
+                        <div style={{whiteSpace: 'nowrap'}}>{formatTime(expire_time)}</div>
                     }
                 />
                 <Column
@@ -108,22 +106,27 @@ const FilesPage: React.FC = () => {
                     <FileShareVO>
                     title='Action'
                     key='action'
-                    width={100}
+                    width={190}
                     render={(_, fileShareVO: FileShareVO) => (
-                        <Popconfirm
-                            title={`Delete share "${fileShareVO.filename}"? Its link stops working immediately.`}
-                            okButtonProps={{variant: 'solid', color: 'danger'}}
-                            onConfirm={() =>
-                                fileDeleteAPI(fileShareVO.key).then(() => {
-                                    messageApi.success(`${fileShareVO.filename} deleted`).then()
-                                    getAllFileShareVO()
-                                }).catch(() => {})
-                            }
-                        >
-                            <Button variant='solid' size='small' color='danger'>
-                                Delete
+                        <Flex gap='small'>
+                            <Button size='small' href={`/api/file/${fileShareVO.key}`}>
+                                Download
                             </Button>
-                        </Popconfirm>
+                            <Popconfirm
+                                title={`Delete share "${fileShareVO.filename}"? Its link stops working immediately.`}
+                                okButtonProps={{variant: 'solid', color: 'danger'}}
+                                onConfirm={() =>
+                                    fileDeleteAPI(fileShareVO.key).then(() => {
+                                        messageApi.success(`${fileShareVO.filename} deleted`).then()
+                                        getAllFileShareVO()
+                                    }).catch(() => {})
+                                }
+                            >
+                                <Button variant='solid' size='small' color='danger'>
+                                    Delete
+                                </Button>
+                            </Popconfirm>
+                        </Flex>
                     )}
                 />
             </Table>
