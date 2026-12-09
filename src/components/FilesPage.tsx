@@ -6,7 +6,7 @@ import {fileDeleteAPI, fileDownloadAPI, fileListAPI} from "@/api/file.ts"
 const {Column} = Table
 
 const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
-    const url = `https://file.wwr.icu/file/${file.key}`
+    const url = `https://file.wwr.icu/f/${file.key}`
     return (
         <Flex vertical align='center' gap='middle' style={{width: 300}}>
             <QRCode value={url} size={160} bordered={false}/>
