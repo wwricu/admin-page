@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import {Button, Flex, message, Popconfirm, Table, Tooltip} from 'antd'
 import {FileInfoVO} from "@/model/response.ts"
-import {fileDeleteAPI, fileListAPI} from "@/api/file.ts"
+import {fileDeleteAPI, fileDownloadAPI, fileListAPI} from "@/api/file.ts"
 
 const {Column} = Table
 
@@ -109,7 +109,7 @@ const FilesPage: React.FC = () => {
                     width={190}
                     render={(_, fileInfoVO: FileInfoVO) => (
                         <Flex gap='small'>
-                            <Button size='small' href={`/api/file/${fileInfoVO.key}`}>
+                            <Button size='small' onClick={() => fileDownloadAPI(fileInfoVO.key).catch(() => {})}>
                                 Download
                             </Button>
                             <Popconfirm
