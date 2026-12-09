@@ -98,6 +98,16 @@ const FilesPage: React.FC = () => {
                 />
                 <Column
                     <FileInfoVO>
+                    title='Password'
+                    dataIndex='has_password'
+                    key='has_password'
+                    width={95}
+                    render={(_, { has_password }: FileInfoVO) =>
+                        <div style={{whiteSpace: 'nowrap'}}>{has_password ? 'Yes' : '—'}</div>
+                    }
+                />
+                <Column
+                    <FileInfoVO>
                     title='Expires'
                     dataIndex='expire_time'
                     key='expire_time'

@@ -63,6 +63,7 @@ export interface FileInfoVO {
     key: string
     filename: string
     size: number
+    has_password: boolean
     expire_time: string
     downloads: number | null
     create_time: string
