@@ -135,6 +135,7 @@ const FilesPage: React.FC = () => {
                             <Popover
                                 trigger='click'
                                 placement='bottom'
+                                title={fileInfoVO.filename}
                                 content={<ShareCard file={fileInfoVO}/>}
                             >
                                 <Button size='small'>
