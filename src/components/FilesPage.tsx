@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react'
-import {Button, Flex, message, Modal, Popconfirm, QRCode, Table, Tooltip, Typography} from 'antd'
+import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tooltip, Typography} from 'antd'
 import {FileInfoVO} from "@/model/response.ts"
 import {fileDeleteAPI, fileDownloadAPI, fileListAPI} from "@/api/file.ts"
 
@@ -8,8 +8,8 @@ const {Column} = Table
 const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
     const url = `https://file.wwr.icu/file/${file.key}`
     return (
-        <Flex vertical align='center' gap='middle' style={{padding: '16px 0 8px'}}>
-            <QRCode value={url} size={200} bordered={false}/>
+        <Flex vertical align='center' gap='middle' style={{width: 300}}>
+            <QRCode value={url} size={160} bordered={false}/>
             <Typography.Text copyable={{text: url}} style={{wordBreak: 'break-all'}}>{url}</Typography.Text>
             <Button type='primary' block onClick={() => fileDownloadAPI(file.key).catch(() => {})}>
                 Download
@@ -37,7 +37,6 @@ const FilesPage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [fileInfoVOList, setFileInfoVOList] = useState<FileInfoVO[]>([])
     const [loading, setLoading] = useState(false)
-    const [shareFile, setShareFile] = useState<FileInfoVO | null>(null)
 
     const getAllFileInfoVO = () => {
         setLoading(true)
@@ -133,9 +132,15 @@ const FilesPage: React.FC = () => {
                     width={190}
                     render={(_, fileInfoVO: FileInfoVO) => (
                         <Flex gap='small'>
-                            <Button size='small' onClick={() => setShareFile(fileInfoVO)}>
-                                Share
-                            </Button>
+                            <Popover
+                                trigger='click'
+                                placement='bottom'
+                                content={<ShareCard file={fileInfoVO}/>}
+                            >
+                                <Button size='small'>
+                                    Share
+                                </Button>
+                            </Popover>
                             <Popconfirm
                                 title={`Delete share "${fileInfoVO.filename}"? Its link stops working immediately.`}
                                 okButtonProps={{variant: 'solid', color: 'danger'}}
@@ -154,16 +159,6 @@ const FilesPage: React.FC = () => {
                     )}
                 />
             </Table>
-            <Modal
-                open={shareFile !== null}
-                title={shareFile?.filename}
-                footer={null}
-                width={360}
-                centered
-                onCancel={() => setShareFile(null)}
-            >
-                {shareFile && <ShareCard file={shareFile}/>}
-            </Modal>
         </div>
     )
 }
