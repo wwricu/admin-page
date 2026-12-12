@@ -18,9 +18,7 @@ export enum ConfigKeyEnum {
     SITE_TITLE = 'site_title',
     SITE_TAGLINE = 'site_tagline',
     TOTP_ENFORCE = 'totp_enforce',
-    TOTP_SECRET = 'totp_secret',
-    USERNAME = 'username',
-    PASSWORD = 'password'
+    USERNAME = 'username'
 }
 
 export enum ManageCommandEnum {
@@ -40,9 +38,6 @@ export enum ManageCommandEnum {
 }
 
 export enum EntityTypeEnum {
-    BLOG_POST = 'Post',
-    POST_TAG = 'Tag',
-    POST_CAT = 'Category',
     POST_IMAGE = 'Image',
     POST_COVER = 'Cover'
 }

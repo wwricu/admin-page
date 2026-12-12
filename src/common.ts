@@ -85,13 +85,9 @@ const postInit = (data: unknown): RequestInit => data instanceof FormData
     ? {method: 'POST', body: data}
     : {method: 'POST', headers: {'Content-Type': 'application/json', ...acceptJson}, body: JSON.stringify(data)}
 
-const putInit = (data: unknown): RequestInit =>
-    ({method: 'PUT', headers: {'Content-Type': 'application/json', ...acceptJson}, body: JSON.stringify(data)})
-
 export const http = {
     get<T>(url: string) { return send<T>(url, {method: 'GET', headers: acceptJson}, true) },
     post<T>(url: string, data?: unknown) { return send<T>(url, postInit(data), true) },
     postVoid(url: string, data?: unknown) { return send<void>(url, postInit(data), false) },
-    putVoid(url: string, data?: unknown) { return send<void>(url, putInit(data), false) },
     deleteVoid(url: string) { return send<void>(url, {method: 'DELETE', headers: acceptJson}, false) }
 }
