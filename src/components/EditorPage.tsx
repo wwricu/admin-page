@@ -16,6 +16,7 @@ import {
     type UploadProps
 } from 'antd'
 import {getAllTag} from '@/api/tag.ts'
+import {uploadFileAPI} from '@/api/common.ts'
 import {PostUpdateRO} from '@/model/request.ts'
 import {PostResourceTypeEnum, PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 import {DownOutlined, LoadingOutlined, PlusOutlined, UpOutlined} from "@ant-design/icons"
@@ -220,17 +221,18 @@ export default function EditorPage() {
                 <Flex vertical align='center' gap='small'>
                     <ImgCrop showReset rotationSlider zoomSlider minZoom={0.5} aspect={2}>
                         <Upload
-                            name='file'
                             listType='picture-card'
                             showUploadList={false}
-                            action='/api/post/upload'
                             maxCount={1}
                             beforeUpload={beforeUpload}
                             onChange={onChange}
-                            data={() => ({
-                                post_id: postId,
-                                file_type: PostResourceTypeEnum.COVER_IMAGE
-                            })}
+                            customRequest={async (options) => {
+                                try {
+                                    options.onSuccess?.(await uploadFileAPI(postId, options.file as File, PostResourceTypeEnum.COVER_IMAGE))
+                                } catch (error) {
+                                    options.onError?.(error as Error)
+                                }
+                            }}
                             openFileDialogOnClick={draft.coverId === undefined || draft.coverUrl === undefined}
                         >
                             {

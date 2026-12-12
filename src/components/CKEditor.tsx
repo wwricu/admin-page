@@ -31,7 +31,7 @@ declare module '@ckeditor/ckeditor5-core' {
 }
 
 interface CKEditorUploaderConfig {
-    postId: string
+    postId: number
     fileType: PostResourceTypeEnum
 }
 
@@ -65,7 +65,7 @@ class CKEditorUploader extends Plugin {
 class CKEditorUploadAdaptor implements UploadAdapter {
     public loader: FileLoader
     readonly fileType: PostResourceTypeEnum
-    readonly postId: string
+    readonly postId: number
 
     constructor(loader: FileLoader, options : CKEditorUploaderConfig) {
         this.fileType = options.fileType
@@ -74,26 +74,12 @@ class CKEditorUploadAdaptor implements UploadAdapter {
     }
 
     public async upload(): Promise<UploadResponse> {
-        return this.loader.file.then(
-            file => new Promise(
-                (resolve, reject) => {
-                    if (!file || !beforeUpload(file)) {
-                        return reject('failed')
-                    }
-
-                    const formData = new FormData()
-                    formData.append('post_id', this.postId)
-                    formData.append('file_type', this.fileType)
-                    formData.append('file', file, file.name)
-
-                    uploadFileAPI(formData).then((fileUploadVO) => {
-                        resolve({ default: fileUploadVO.location, name: fileUploadVO.name })
-                    }).catch(() => {
-                        reject('failed')
-                    })
-                }
-            )
-        )
+        const file = await this.loader.file
+        if (!file || !beforeUpload(file)) {
+            throw new Error('failed')
+        }
+        const {location, name} = await uploadFileAPI(this.postId, file, this.fileType)
+        return {default: location, name}
     }
 }
 
@@ -145,7 +131,7 @@ export const PostEditor = ({content, setContent, postId}: EditorProps) => {
                     ],
                 },
                 uploader: {
-                    postId: postId.toString(),
+                    postId: postId,
                     fileType: PostResourceTypeEnum.IMAGE
                 }
             }}

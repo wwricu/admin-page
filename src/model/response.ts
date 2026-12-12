@@ -39,9 +39,13 @@ export interface PageVO<T> {
 }
 
 export interface FileUploadVO {
+    key: string
+    put_url: string
+}
+
+export interface PostFileUploadVO extends FileUploadVO {
     id: number
     name: string | null
-    key: string
     location: string
 }
 
