@@ -6,7 +6,7 @@ import {fileDeleteAPI, fileDownloadAPI, fileListAPI} from "@/api/file.ts"
 const {Column} = Table
 
 const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
-    const url = `https://file.wwr.icu/f/${file.key}`
+    const url = `https://file.wwr.icu/s/${file.key}`
     return (
         <Flex vertical align='center' gap='middle' style={{width: 300}}>
             <QRCode value={url} size={160} bordered={false}/>
@@ -86,12 +86,12 @@ const FilesPage: React.FC = () => {
                 <Column
                     <FileInfoVO>
                     title='Downloads'
-                    dataIndex='downloads'
-                    key='downloads'
+                    dataIndex='remaining'
+                    key='remaining'
                     width={110}
-                    render={(_, { downloads }: FileInfoVO) =>
+                    render={(_, { remaining }: FileInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>
-                            {downloads === null ? '∞' : downloads}
+                            {remaining === null ? '∞' : remaining}
                         </div>
                     }
                 />

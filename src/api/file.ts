@@ -2,15 +2,15 @@ import {http} from "@/common.ts"
 import {FileInfoVO} from "@/model/response.ts"
 
 export const fileListAPI = () => {
-    return http.get<FileInfoVO[]>('/file/list')
+    return http.get<FileInfoVO[]>('/share/list')
 }
 
 export const fileDownloadAPI = (key: string) => {
-    return http.post<string>(`/file/${key}`, {}).then((url) => {
+    return http.post<string>(`/share/${key}`, {}).then((url) => {
         location.href = url
     })
 }
 
 export const fileDeleteAPI = (key: string) => {
-    return http.deleteVoid(`/file/${key}`)
+    return http.deleteVoid(`/share/${key}`)
 }
