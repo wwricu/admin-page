@@ -89,15 +89,6 @@ const FilesPage: React.FC = () => {
                 />
                 <Column
                     <FileInfoVO>
-                    title='Reads'
-                    key='reads'
-                    width={80}
-                    render={(_, { reads }: FileInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{reads === null ? '∞' : reads}</div>
-                    }
-                />
-                <Column
-                    <FileInfoVO>
                     title='Password'
                     dataIndex='has_password'
                     key='has_password'
