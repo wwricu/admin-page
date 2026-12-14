@@ -70,7 +70,11 @@ export interface FileInfoVO {
     has_text: boolean
     has_password: boolean
     expire_time: string
-    file_reads: number | null
-    text_reads: number | null
+    reads: number | null
     create_time: string
+}
+
+export interface ShareReadVO {
+    content: string | null
+    url: string | null
 }

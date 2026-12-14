@@ -91,16 +91,9 @@ const FilesPage: React.FC = () => {
                     <FileInfoVO>
                     title='Reads'
                     key='reads'
-                    width={110}
-                    render={(_, { filename, has_text, file_reads, text_reads }: FileInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>
-                            {[
-                                filename !== null ? `file ${file_reads === null ? '∞' : file_reads}` : null,
-                                has_text || (filename === null && text_reads !== null)
-                                    ? `text ${text_reads === null ? '∞' : text_reads}`
-                                    : null,
-                            ].filter(Boolean).join(' / ')}
-                        </div>
+                    width={80}
+                    render={(_, { reads }: FileInfoVO) =>
+                        <div style={{whiteSpace: 'nowrap'}}>{reads === null ? '∞' : reads}</div>
                     }
                 />
                 <Column
