@@ -65,10 +65,12 @@ export interface SessionVO {
 
 export interface FileInfoVO {
     key: string
-    filename: string
-    size: number
+    filename: string | null
+    size: number | null
+    has_text: boolean
     has_password: boolean
     expire_time: string
-    remaining: number | null
+    file_reads: number | null
+    text_reads: number | null
     create_time: string
 }

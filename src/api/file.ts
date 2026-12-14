@@ -6,7 +6,7 @@ export const fileListAPI = () => {
 }
 
 export const fileDownloadAPI = (key: string) => {
-    return http.post<string>(`/share/${key}`, {}).then((url) => {
+    return http.post<string>(`/share/${key}`, {read: 'file'}).then((url) => {
         location.href = url
     })
 }

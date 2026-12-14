@@ -11,9 +11,11 @@ const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
         <Flex vertical align='center' gap='middle' style={{width: 300}}>
             <QRCode value={url} size={160} bordered={false}/>
             <Typography.Text copyable={{text: url}} style={{wordBreak: 'break-all'}}>{url}</Typography.Text>
-            <Button type='primary' block onClick={() => fileDownloadAPI(file.key).catch(() => {})}>
-                Download
-            </Button>
+            {file.filename !== null &&
+                <Button type='primary' block onClick={() => fileDownloadAPI(file.key).catch(() => {})}>
+                    Download
+                </Button>
+            }
         </Flex>
     )
 }
@@ -32,6 +34,8 @@ const formatSize = (size: number): string => {
 }
 
 const formatTime = (value: string): string => value.slice(0, 16).replace('T', ' ')
+
+const displayName = (fileInfoVO: FileInfoVO): string => fileInfoVO.filename ?? 'Text share'
 
 const FilesPage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
@@ -65,10 +69,10 @@ const FilesPage: React.FC = () => {
                     title='Name'
                     dataIndex='filename'
                     key='filename'
-                    render={(_, { filename }: FileInfoVO) =>
-                        <Tooltip title={filename}>
+                    render={(_, fileInfoVO: FileInfoVO) =>
+                        <Tooltip title={displayName(fileInfoVO)}>
                             <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                                {filename}
+                                {displayName(fileInfoVO)}
                             </div>
                         </Tooltip>
                     }
@@ -80,18 +84,22 @@ const FilesPage: React.FC = () => {
                     key='size'
                     width={100}
                     render={(_, { size }: FileInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{formatSize(size)}</div>
+                        <div style={{whiteSpace: 'nowrap'}}>{size === null ? '—' : formatSize(size)}</div>
                     }
                 />
                 <Column
                     <FileInfoVO>
-                    title='Downloads'
-                    dataIndex='remaining'
-                    key='remaining'
+                    title='Reads'
+                    key='reads'
                     width={110}
-                    render={(_, { remaining }: FileInfoVO) =>
+                    render={(_, { filename, has_text, file_reads, text_reads }: FileInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>
-                            {remaining === null ? '∞' : remaining}
+                            {[
+                                filename !== null ? `file ${file_reads === null ? '∞' : file_reads}` : null,
+                                has_text || (filename === null && text_reads !== null)
+                                    ? `text ${text_reads === null ? '∞' : text_reads}`
+                                    : null,
+                            ].filter(Boolean).join(' / ')}
                         </div>
                     }
                 />
@@ -135,7 +143,7 @@ const FilesPage: React.FC = () => {
                             <Popover
                                 trigger='click'
                                 placement='bottom'
-                                title={fileInfoVO.filename}
+                                title={displayName(fileInfoVO)}
                                 content={<ShareCard file={fileInfoVO}/>}
                             >
                                 <Button size='small'>
@@ -143,11 +151,11 @@ const FilesPage: React.FC = () => {
                                 </Button>
                             </Popover>
                             <Popconfirm
-                                title={`Delete share "${fileInfoVO.filename}"? Its link stops working immediately.`}
+                                title={`Delete share "${displayName(fileInfoVO)}"? Its link stops working immediately.`}
                                 okButtonProps={{variant: 'solid', color: 'danger'}}
                                 onConfirm={() =>
                                     fileDeleteAPI(fileInfoVO.key).then(() => {
-                                        messageApi.success(`${fileInfoVO.filename} deleted`).then()
+                                        messageApi.success(`${displayName(fileInfoVO)} deleted`).then()
                                         getAllFileInfoVO()
                                     }).catch(() => {})
                                 }
