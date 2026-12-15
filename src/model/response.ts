@@ -69,6 +69,7 @@ export interface FileInfoVO {
     size: number | null
     has_text: boolean
     has_password: boolean
+    encrypted: boolean
     expire_time: string
     create_time: string
 }
