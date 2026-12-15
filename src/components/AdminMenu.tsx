@@ -120,7 +120,7 @@ const AdminMenu: React.FC = () => {
                     {
                         key: 'files',
                         icon: <CloudUploadOutlined/>,
-                        label: <Link to='/files'>Files</Link>,
+                        label: <Link to='/files'>Shares</Link>,
                     },
 
                     {

@@ -1,16 +1,18 @@
 import React, {useEffect, useState} from 'react'
 import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tooltip, Typography} from 'antd'
-import {FileInfoVO} from "@/model/response.ts"
-import {fileDeleteAPI, fileDownloadAPI, fileListAPI, fileReadAPI} from "@/api/file.ts"
+import {ShareInfoVO} from "@/model/response.ts"
+import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
 
 const {Column} = Table
 
-const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
-    const url = `https://share.wwr.icu/s/${file.key}`
+const SHARE_ORIGIN = 'https://share.wwr.icu'
+
+const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
+    const url = `${SHARE_ORIGIN}/s/${share.key}`
     const [content, setContent] = useState<string | null>(null)
     useEffect(() => {
-        fileReadAPI(file.key).then(({content}) => setContent(content)).catch(() => {})
-    }, [file.key])
+        shareReadAPI(share.key).then(({content}) => setContent(content)).catch(() => {})
+    }, [share.key])
     return (
         <Flex vertical align='center' gap='middle' style={{width: 300}}>
             <QRCode value={url} size={160} bordered={false}/>
@@ -27,8 +29,8 @@ const ShareCard: React.FC<{ file: FileInfoVO }> = ({file}) => {
                     fontSize: 12,
                 }}>{content}</pre>
             }
-            {file.filename !== null &&
-                <Button type='primary' block onClick={() => fileDownloadAPI(file.key).catch(() => {})}>
+            {share.filename !== null &&
+                <Button type='primary' block onClick={() => shareDownloadAPI(share.key).catch(() => {})}>
                     Download
                 </Button>
             }
@@ -49,103 +51,104 @@ const formatSize = (size: number): string => {
     return `${size} B`
 }
 
-const formatTime = (value: string): string => value.slice(0, 16).replace('T', ' ')
+const formatTime = (value: string): string => {
+    const date = new Date(value.endsWith('Z') ? value : `${value}Z`)
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+}
 
-const displayName = (fileInfoVO: FileInfoVO): string => fileInfoVO.filename ?? 'Text share'
+const displayName = (share: ShareInfoVO): string => share.filename ?? 'Text share'
 
-const FilesPage: React.FC = () => {
+const SharesPage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
-    const [fileInfoVOList, setFileInfoVOList] = useState<FileInfoVO[]>([])
+    const [shareList, setShareList] = useState<ShareInfoVO[]>([])
     const [loading, setLoading] = useState(false)
 
-    const getAllFileInfoVO = () => {
+    const getAllShares = () => {
         setLoading(true)
-        fileListAPI().then((data: FileInfoVO[]) => {
-            setFileInfoVOList(data)
-        }).catch(() => {}).finally(() => setLoading(false))
+        shareListAPI().then(setShareList).catch(() => {}).finally(() => setLoading(false))
     }
 
     useEffect(() => {
-        getAllFileInfoVO()
+        getAllShares()
     }, [])
 
     return (
         <div>
             {messageContextHolder}
             <Table
-                <FileInfoVO>
+                <ShareInfoVO>
                 size={'small'}
                 scroll={{ x: true }}
                 loading={loading}
-                dataSource={fileInfoVOList}
-                rowKey={(fileInfoVO: FileInfoVO) => fileInfoVO.key}
+                dataSource={shareList}
+                rowKey={(share: ShareInfoVO) => share.key}
             >
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Name'
                     dataIndex='filename'
                     key='filename'
-                    render={(_, fileInfoVO: FileInfoVO) =>
-                        <Tooltip title={displayName(fileInfoVO)}>
+                    render={(_, share: ShareInfoVO) =>
+                        <Tooltip title={displayName(share)}>
                             <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                                {displayName(fileInfoVO)}
+                                {displayName(share)}
                             </div>
                         </Tooltip>
                     }
                 />
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Size'
                     dataIndex='size'
                     key='size'
                     width={100}
-                    render={(_, { size }: FileInfoVO) =>
+                    render={(_, { size }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>{size === null ? '—' : formatSize(size)}</div>
                     }
                 />
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Password'
                     dataIndex='has_password'
                     key='has_password'
                     width={95}
-                    render={(_, { has_password }: FileInfoVO) =>
+                    render={(_, { has_password }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>{has_password ? 'Yes' : '—'}</div>
                     }
                 />
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Expires'
                     dataIndex='expire_time'
                     key='expire_time'
-                    width={150}
-                    render={(_, { expire_time }: FileInfoVO) =>
+                    width={180}
+                    render={(_, { expire_time }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>{formatTime(expire_time)}</div>
                     }
                 />
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Created'
                     dataIndex='create_time'
                     key='create_time'
-                    width={150}
-                    render={(_, { create_time }: FileInfoVO) =>
+                    width={180}
+                    render={(_, { create_time }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>{formatTime(create_time)}</div>
                     }
                 />
                 <Column
-                    <FileInfoVO>
+                    <ShareInfoVO>
                     title='Action'
                     key='action'
                     width={190}
-                    render={(_, fileInfoVO: FileInfoVO) => (
+                    render={(_, share: ShareInfoVO) => (
                         <Flex gap='small'>
-                            {!fileInfoVO.encrypted &&
+                            {!share.encrypted &&
                                 <Popover
                                     trigger='click'
                                     placement='bottom'
-                                    title={displayName(fileInfoVO)}
-                                    content={<ShareCard file={fileInfoVO}/>}
+                                    title={displayName(share)}
+                                    content={<ShareCard share={share}/>}
                                 >
                                     <Button size='small'>
                                         Share
@@ -153,12 +156,12 @@ const FilesPage: React.FC = () => {
                                 </Popover>
                             }
                             <Popconfirm
-                                title={`Delete share "${displayName(fileInfoVO)}"? Its link stops working immediately.`}
+                                title={`Delete share "${displayName(share)}"? Its link stops working immediately.`}
                                 okButtonProps={{variant: 'solid', color: 'danger'}}
                                 onConfirm={() =>
-                                    fileDeleteAPI(fileInfoVO.key).then(() => {
-                                        messageApi.success(`${displayName(fileInfoVO)} deleted`).then()
-                                        getAllFileInfoVO()
+                                    shareDeleteAPI(share.key).then(() => {
+                                        messageApi.success(`${displayName(share)} deleted`).then()
+                                        getAllShares()
                                     }).catch(() => {})
                                 }
                             >
@@ -174,4 +177,4 @@ const FilesPage: React.FC = () => {
     )
 }
 
-export default FilesPage
+export default SharesPage
