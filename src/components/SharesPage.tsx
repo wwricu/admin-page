@@ -51,10 +51,14 @@ const formatSize = (size: number): string => {
     return `${size} B`
 }
 
+const parseTime = (value: string): Date => new Date(value.endsWith('Z') ? value : `${value}Z`)
+
 const formatTime = (value: string): string => {
-    const date = new Date(value.endsWith('Z') ? value : `${value}Z`)
+    const date = parseTime(value)
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
 }
+
+const isExpired = (value: string): boolean => parseTime(value) <= new Date()
 
 const displayName = (share: ShareInfoVO): string => share.filename ?? 'Text share'
 
@@ -123,7 +127,9 @@ const SharesPage: React.FC = () => {
                     key='expire_time'
                     width={180}
                     render={(_, { expire_time }: ShareInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{formatTime(expire_time)}</div>
+                        <div style={{whiteSpace: 'nowrap'}}>
+                            {formatTime(expire_time)}{isExpired(expire_time) && ' (expired)'}
+                        </div>
                     }
                 />
                 <Column
@@ -143,7 +149,7 @@ const SharesPage: React.FC = () => {
                     width={190}
                     render={(_, share: ShareInfoVO) => (
                         <Flex gap='small'>
-                            {!share.encrypted &&
+                            {!share.encrypted && !isExpired(share.expire_time) &&
                                 <Popover
                                     trigger='click'
                                     placement='bottom'
