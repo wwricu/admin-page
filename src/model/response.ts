@@ -69,7 +69,7 @@ export interface ShareInfoVO {
     size: number | null
     has_password: boolean
     encrypted: boolean
-    expire_time: string
+    expire_time: string | null
     create_time: string
 }
 

@@ -112,7 +112,7 @@ const formatTime = (value: string): string => {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
-const isExpired = (value: string): boolean => parseTime(value) <= new Date()
+const isExpired = (value: string | null): boolean => value !== null && parseTime(value) <= new Date()
 
 const displayName = (share: ShareInfoVO): string => share.filename ?? 'Text share'
 
@@ -196,7 +196,7 @@ const SharesPage: React.FC = () => {
                     width={180}
                     render={(_, { expire_time }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>
-                            {formatTime(expire_time)}{isExpired(expire_time) && ' (expired)'}
+                            {expire_time === null ? 'Never' : `${formatTime(expire_time)}${isExpired(expire_time) ? ' (expired)' : ''}`}
                         </div>
                     }
                 />
