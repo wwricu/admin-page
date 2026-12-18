@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tooltip, Typography} from 'antd'
+import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, Tooltip, Typography} from 'antd'
+import {LockOutlined, SafetyOutlined} from '@ant-design/icons'
 import {ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
 
@@ -115,9 +116,23 @@ const SharesPage: React.FC = () => {
                     title='Password'
                     dataIndex='has_password'
                     key='has_password'
-                    width={95}
+                    width={120}
                     render={(_, { has_password }: ShareInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{has_password ? 'Yes' : '—'}</div>
+                        has_password
+                            ? <Tag color='gold' icon={<LockOutlined/>}>Protected</Tag>
+                            : <Tag>None</Tag>
+                    }
+                />
+                <Column
+                    <ShareInfoVO>
+                    title='Encrypted'
+                    dataIndex='encrypted'
+                    key='encrypted'
+                    width={105}
+                    render={(_, { encrypted }: ShareInfoVO) =>
+                        encrypted
+                            ? <Tag color='blue' icon={<SafetyOutlined/>}>E2EE</Tag>
+                            : <Tag>None</Tag>
                     }
                 />
                 <Column
@@ -147,8 +162,9 @@ const SharesPage: React.FC = () => {
                     title='Action'
                     key='action'
                     width={190}
+                    align='right'
                     render={(_, share: ShareInfoVO) => (
-                        <Flex gap='small'>
+                        <Flex gap='small' justify='flex-end'>
                             {!share.encrypted && !isExpired(share.expire_time) &&
                                 <Popover
                                     trigger='click'
