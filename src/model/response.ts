@@ -63,12 +63,17 @@ export interface SessionVO {
     last_active: string
 }
 
-export interface FileInfoVO {
+export interface ShareInfoVO {
     key: string
-    filename: string
-    size: number
-    has_password: boolean
-    expire_time: string
-    downloads: number | null
+    filename: string | null
+    size: number | null
+    password_protected: boolean
+    encrypted: boolean
+    expire_time: string | null
     create_time: string
+}
+
+export interface ShareReadVO {
+    content: string | null
+    url: string | null
 }

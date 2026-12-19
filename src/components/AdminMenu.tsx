@@ -118,9 +118,9 @@ const AdminMenu: React.FC = () => {
                         label: <Link to='/trash'>Trash</Link>,
                     },
                     {
-                        key: 'files',
+                        key: 'share',
                         icon: <CloudUploadOutlined/>,
-                        label: <Link to='/files'>Files</Link>,
+                        label: <Link to='/share'>Share</Link>,
                     },
 
                     {
