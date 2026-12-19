@@ -16,7 +16,7 @@ const LazyLoginPage = React.lazy(() => import("./components/LoginPage.tsx"))
 const LazyManagement = React.lazy(() => import("./components/ManagePage.tsx"))
 const LazyMenu = React.lazy(() => import("./components/AdminMenu.tsx"))
 const LazyTrashBinPage = React.lazy(() => import("./components/TrashBinPage.tsx"))
-const LazySharesPage = React.lazy(() => import("./components/SharesPage.tsx"))
+const LazySharePage = React.lazy(() => import("./components/SharePage.tsx"))
 
 const RefreshProvider = ({ children }: { children: ReactNode }) => {
     const [key, setKey] = useState(false)
@@ -46,8 +46,7 @@ const AppLayout: React.FC = () => {
         if (!path) {
             return null
         }
-        const section = path === 'files' ? 'shares' : path
-        return section[0].toUpperCase() + section.slice(1)
+        return path[0].toUpperCase() + path.slice(1)
     }
 
     return (
@@ -110,7 +109,7 @@ export const router = createBrowserRouter([
             {path: 'management', element: suspend(<LazyManagement/>)},
             {path: 'edit/:id', element: suspend(<LazyEditor/>)},
             {path: 'trash', element: suspend(<LazyTrashBinPage/>)},
-            {path: 'files', element: suspend(<LazySharesPage/>)},
+            {path: 'share', element: suspend(<LazySharePage/>)},
         ],
     },
 ])

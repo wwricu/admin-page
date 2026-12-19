@@ -116,7 +116,7 @@ const isExpired = (value: string | null): boolean => value !== null && parseTime
 
 const displayName = (share: ShareInfoVO): string => share.filename ?? 'Text share'
 
-const SharesPage: React.FC = () => {
+const SharePage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [shareList, setShareList] = useState<ShareInfoVO[]>([])
     const [loading, setLoading] = useState(false)
@@ -255,4 +255,4 @@ const SharesPage: React.FC = () => {
     )
 }
 
-export default SharesPage
+export default SharePage
