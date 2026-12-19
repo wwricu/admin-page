@@ -68,12 +68,6 @@ const sameDraft = (a: Draft, b: Draft) =>
     a.tags === b.tags &&
     a.coverId === b.coverId
 
-const getBase64 = (img: File, callback: (url: string) => void) => {
-    const reader = new FileReader()
-    reader.addEventListener('load', () => callback(reader.result as string))
-    reader.readAsDataURL(img)
-}
-
 export default function EditorPage() {
     const [draft, setDraft] = useState<Draft>(emptyDraft)
     const [allTags, setAllTags] = useState<TagItem[]>([])
@@ -100,11 +94,8 @@ export default function EditorPage() {
             return
         }
         if (info.file.status === 'done') {
-            // Get this url from response in real world.
-            getBase64(info.file.originFileObj as File, (url) => {
-                setLoading(false)
-                update({coverUrl: url, coverId: info.file.response.id})
-            })
+            setLoading(false)
+            update({coverUrl: info.file.response.location, coverId: info.file.response.id})
         }
         if (info.file.status === 'error') {
             setLoading(false)
