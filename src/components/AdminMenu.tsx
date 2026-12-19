@@ -5,10 +5,9 @@ import {
     TagsOutlined,
     MenuOutlined,
     DeleteOutlined, PlusOutlined,
-    ExclamationCircleFilled,
     CloudUploadOutlined
 } from '@ant-design/icons'
-import {Button, Divider, Flex, Input, Menu, message, Modal, Popover} from 'antd'
+import {App as AntdApp, Button, Divider, Flex, Input, Menu, message, Modal} from 'antd'
 import {Link, useLocation, useNavigate} from "react-router-dom"
 import {logoutAPI} from "@/api/common.ts"
 import {PostDetailVO} from "@/model/response.ts"
@@ -22,7 +21,7 @@ const AdminMenu: React.FC = () => {
     const location = useLocation()
     const [creatingName, setCreatingName] = useState<'category' | 'tag' | null>(null)
     const [inputValue, setInputValue] = useState<string>('')
-    const [popoverOpen, setPopoverOpen] = useState(false)
+    const { modal } = AntdApp.useApp()
     const refresh = useRefresh()
     const activeKey = location.pathname.split('/').filter(Boolean)[0] || ''
 
@@ -40,45 +39,14 @@ const AdminMenu: React.FC = () => {
                         children: [
                             {
                                 key: 'New Post',
-                                label: (
-                                    <Popover
-                                        trigger='click'
-                                        open={popoverOpen}
-                                        onOpenChange={setPopoverOpen}
-                                        content={
-                                            <div>
-                                                <div style={{marginBottom: 8, height: 22}}>
-                                                    <ExclamationCircleFilled style={{height: 22, width: 22, fontSize: 14, color: '#faad14'}}/>
-                                                    Create new post?
-                                                </div>
-                                                <div style={{ textAlign: 'end' }}>
-                                                    <Button size='small' onClick={() => setPopoverOpen(false)}>Cancel</Button>
-                                                    <Button
-                                                        style={{marginLeft: 8}}
-                                                        size='small'
-                                                        type='primary'
-                                                        onClick={() => {
-                                                            createPostAPI().then((postDetailVO: PostDetailVO) => {
-                                                                navigate(`/edit/${postDetailVO.id}`)
-                                                                setPopoverOpen(false)
-                                                                message.success('New post created').then()
-                                                            }).catch(() => {})
-                                                        }}
-                                                    >
-                                                        OK
-                                                    </Button>
-                                                </div>
-                                            </div>
-                                        }
-                                      >
-                                        New Post
-                                    </Popover>
-                                ),
-                                onClick: () => {
-                                    if (!popoverOpen) { // TODO: MUST check this or popover cannot be closed inline, but WHY?
-                                        setPopoverOpen(true)
-                                    }
-                                }
+                                label: 'New Post',
+                                onClick: () => modal.confirm({
+                                    title: 'Create new post?',
+                                    onOk: () => createPostAPI().then((postDetailVO: PostDetailVO) => {
+                                        navigate(`/edit/${postDetailVO.id}`)
+                                        message.success('New post created').then()
+                                    }).catch(() => {})
+                                })
                             },
                             {
                                 key: 'New Category',
