@@ -67,7 +67,7 @@ export interface ShareInfoVO {
     key: string
     filename: string | null
     size: number | null
-    has_password: boolean
+    password_protected: boolean
     encrypted: boolean
     expire_time: string | null
     create_time: string

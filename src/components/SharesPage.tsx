@@ -167,11 +167,11 @@ const SharesPage: React.FC = () => {
                 <Column
                     <ShareInfoVO>
                     title='Password'
-                    dataIndex='has_password'
-                    key='has_password'
+                    dataIndex='password_protected'
+                    key='password_protected'
                     width={120}
-                    render={(_, { has_password }: ShareInfoVO) =>
-                        has_password
+                    render={(_, { password_protected }: ShareInfoVO) =>
+                        password_protected
                             ? <Tag color='gold' icon={<LockOutlined/>}>Protected</Tag>
                             : <div style={{whiteSpace: 'nowrap'}}>—</div>
                     }
