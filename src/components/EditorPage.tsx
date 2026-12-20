@@ -59,13 +59,16 @@ const draftFrom = (post: PostDetailVO): Draft => ({
     coverUrl: post.cover?.url ?? undefined,
 })
 
+const tagKey = (tags: TagItem[]) =>
+    tags.map((tag) => tag.value).sort((a, b) => a - b).join(',')
+
 const sameDraft = (a: Draft, b: Draft) =>
     a.title === b.title &&
     a.preview === b.preview &&
     a.content === b.content &&
     a.status === b.status &&
-    a.category === b.category &&
-    a.tags === b.tags &&
+    a.category?.value === b.category?.value &&
+    tagKey(a.tags) === tagKey(b.tags) &&
     a.coverId === b.coverId
 
 export default function EditorPage() {
