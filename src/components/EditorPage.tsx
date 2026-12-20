@@ -56,7 +56,7 @@ const draftFrom = (post: PostDetailVO): Draft => ({
     category: post.category ? {value: post.category.id, label: post.category.name} : undefined,
     tags: toTagItems(post.tag_list),
     coverId: post.cover?.id,
-    coverUrl: post.cover?.url,
+    coverUrl: post.cover?.url ?? undefined,
 })
 
 const sameDraft = (a: Draft, b: Draft) =>
