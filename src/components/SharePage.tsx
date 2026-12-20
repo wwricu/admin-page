@@ -1,7 +1,7 @@
-import React, {useEffect, useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, Tooltip, Typography} from 'antd'
 import {LockOutlined, SafetyOutlined} from '@ant-design/icons'
-import {ShareInfoVO} from "@/model/response.ts"
+import {PageVO, ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
 
 const {Column} = Table
@@ -119,15 +119,36 @@ const displayName = (share: ShareInfoVO): string => share.filename ?? 'Text shar
 const SharePage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [shareList, setShareList] = useState<ShareInfoVO[]>([])
+    const [count, setCount] = useState<number>()
     const [loading, setLoading] = useState(false)
+    const [pageIndex, setPageIndex] = useState<number>(1)
+    const [pageSize, setPageSize] = useState<number>(10)
+    const reqRef = useRef(0)
 
-    const getAllShares = () => {
+    const updateSharePage = (pageIndex: number = 1, pageSize: number = 10) => {
+        const req = ++reqRef.current
+        setPageIndex(pageIndex)
+        setPageSize(pageSize)
         setLoading(true)
-        shareListAPI().then(setShareList).catch(() => {}).finally(() => setLoading(false))
+        shareListAPI(pageIndex, pageSize).then((res: PageVO<ShareInfoVO>) => {
+            if (req !== reqRef.current) return
+            setShareList(res.data)
+            setCount(res.count)
+        }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
+    }
+
+    const paginationProps = {
+        showSizeChanger: true,
+        showQuickJumper: false,
+        pageSize: pageSize,
+        current: pageIndex,
+        total: count,
+        onChange: updateSharePage,
     }
 
     useEffect(() => {
-        getAllShares()
+        updateSharePage(1, pageSize)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     return (
@@ -140,6 +161,7 @@ const SharePage: React.FC = () => {
                 loading={loading}
                 dataSource={shareList}
                 rowKey={(share: ShareInfoVO) => share.key}
+                pagination={paginationProps}
             >
                 <Column
                     <ShareInfoVO>
@@ -249,7 +271,7 @@ const SharePage: React.FC = () => {
                                 onConfirm={() =>
                                     shareDeleteAPI(share.key).then(() => {
                                         messageApi.success(`${displayName(share)} deleted`).then()
-                                        getAllShares()
+                                        updateSharePage(pageIndex, pageSize)
                                     }).catch(() => {})
                                 }
                             >

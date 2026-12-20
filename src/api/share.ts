@@ -1,8 +1,10 @@
+import {PageRequestRO} from "@/model/request.ts"
 import {http} from "@/common.ts"
-import {ShareInfoVO, ShareReadVO} from "@/model/response.ts"
+import {PageVO, ShareInfoVO, ShareReadVO} from "@/model/response.ts"
 
-export const shareListAPI = () => {
-    return http.get<ShareInfoVO[]>('/share/list')
+export const shareListAPI = (pageIndex: number, pageSize: number) => {
+    const request: PageRequestRO = {page_index: pageIndex, page_size: pageSize}
+    return http.post<PageVO<ShareInfoVO>>('/share/list', request)
 }
 
 export const shareReadAPI = (key: string) => {
