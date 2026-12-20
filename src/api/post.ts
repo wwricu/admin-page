@@ -4,12 +4,7 @@ import {PostStatusEnum} from "@/model/enum"
 import {http} from "@/common.ts"
 
 
-export const getAllPost = (pageIndex: number, pageSize: number, status: PostStatusEnum) => {
-    const postRequest: PostRequestRO = {
-        page_index: pageIndex,
-        page_size: pageSize,
-        status: status
-    }
+export const getAllPost = (postRequest: PostRequestRO) => {
     return http.post<PageVO<PostPreviewVO>>('/post/all', postRequest)
 }
 

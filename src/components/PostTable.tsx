@@ -1,8 +1,9 @@
 import {useEffect, useRef, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Table, Tag, Tooltip} from 'antd'
+import {Button, Flex, message, Popconfirm, Select, Table, Tag, Tooltip} from 'antd'
 import {deletePostAPI, getAllPost, updatePostStatusDetailAPI} from '@/api/post'
+import {getAllTag} from '@/api/tag'
 import {PageVO, PostPreviewVO, TagVO} from '@/model/response'
-import {PostStatusEnum} from '@/model/enum'
+import {PostStatusEnum, TagTypeEnum} from '@/model/enum'
 import {useNavigate} from 'react-router-dom'
 
 const {Column} = Table
@@ -13,6 +14,10 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
     const [loading, setLoading] = useState(false)
     const [pageIndex, setPageIndex] = useState<number>(1)
     const [pageSize, setPageSize] = useState<number>(10)
+    const [category, setCategory] = useState<string | null>(null)
+    const [tagList, setTagList] = useState<string[]>([])
+    const [categories, setCategories] = useState<TagVO[]>([])
+    const [tags, setTags] = useState<TagVO[]>([])
     const navigate = useNavigate()
 
     const reqRef = useRef(0)
@@ -21,7 +26,13 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
         setPageIndex(pageIndex)
         setPageSize(pageSize)
         setLoading(true)
-        getAllPost(pageIndex, pageSize, postStatus).then((res: PageVO<PostPreviewVO>) => {
+        getAllPost({
+            page_index: pageIndex,
+            page_size: pageSize,
+            status: postStatus,
+            category: category,
+            tag_list: tagList
+        }).then((res: PageVO<PostPreviewVO>) => {
             if (req !== reqRef.current) return
             setList(res.data)
             setCount(res.count)
@@ -38,13 +49,37 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
     }
 
     useEffect(() => {
+        getAllTag(TagTypeEnum.POST_CAT).then(setCategories).catch(() => {})
+        getAllTag(TagTypeEnum.POST_TAG).then(setTags).catch(() => {})
+    }, [])
+
+    useEffect(() => {
         document.title = `Admin - ${postStatus === PostStatusEnum.PUBLISHED ? 'Published Posts' : 'Draft Posts'} - wwr.icu`
         updatePostPage(1, pageSize)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [postStatus])
+    }, [postStatus, category, tagList])
 
     return (
         <div>
+            <Flex gap={'small'} wrap={'wrap'} style={{marginBottom: 12}}>
+                <Select
+                    allowClear
+                    placeholder='Category'
+                    style={{width: 180}}
+                    value={category ?? undefined}
+                    onChange={(value?: string) => setCategory(value ?? null)}
+                    options={categories.map(({name}: TagVO) => ({value: name, label: name.toUpperCase()}))}
+                />
+                <Select
+                    allowClear
+                    mode='multiple'
+                    placeholder='Tags'
+                    style={{minWidth: 260}}
+                    value={tagList}
+                    onChange={setTagList}
+                    options={tags.map(({name}: TagVO) => ({value: name, label: name.toUpperCase()}))}
+                />
+            </Flex>
             <Table<PostPreviewVO>
                 size={'small'}
                 scroll={{ x: true }}
