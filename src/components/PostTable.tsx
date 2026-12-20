@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Select, Table, Tag, Tooltip} from 'antd'
+import {Button, Flex, message, Popconfirm, Table, Tag, Tooltip} from 'antd'
+import type {TableProps} from 'antd'
 import {deletePostAPI, getAllPost, updatePostStatusDetailAPI} from '@/api/post'
 import {getAllTag} from '@/api/tag'
 import {PageVO, PostPreviewVO, TagVO} from '@/model/response'
@@ -21,7 +22,12 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
     const navigate = useNavigate()
 
     const reqRef = useRef(0)
-    const updatePostPage = (pageIndex: number = 1, pageSize: number = 10) => {
+    const updatePostPage = (
+        pageIndex: number = 1,
+        pageSize: number = 10,
+        categoryFilter: string | null = category,
+        tagFilter: string[] = tagList
+    ) => {
         const req = ++reqRef.current
         setPageIndex(pageIndex)
         setPageSize(pageSize)
@@ -30,13 +36,27 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
             page_index: pageIndex,
             page_size: pageSize,
             status: postStatus,
-            category: category,
-            tag_list: tagList
+            category: categoryFilter,
+            tag_list: tagFilter
         }).then((res: PageVO<PostPreviewVO>) => {
             if (req !== reqRef.current) return
             setList(res.data)
             setCount(res.count)
         }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
+    }
+
+    const onTableChange: NonNullable<TableProps<PostPreviewVO>['onChange']> = (pagination, filters) => {
+        const nextCategory = (filters.category?.[0] as string | undefined) ?? null
+        const nextTagList = (filters.tag_list ?? []) as string[]
+        const filterChanged = nextCategory !== category || nextTagList.join() !== tagList.join()
+        setCategory(nextCategory)
+        setTagList(nextTagList)
+        updatePostPage(
+            filterChanged ? 1 : pagination.current ?? 1,
+            pagination.pageSize ?? pageSize,
+            nextCategory,
+            nextTagList
+        )
     }
 
     const paginationProps = {
@@ -45,7 +65,6 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
         pageSize: pageSize,
         current: pageIndex,
         total: count,
-        onChange: updatePostPage,
     }
 
     useEffect(() => {
@@ -57,29 +76,10 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
         document.title = `Admin - ${postStatus === PostStatusEnum.PUBLISHED ? 'Published Posts' : 'Draft Posts'} - wwr.icu`
         updatePostPage(1, pageSize)
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [postStatus, category, tagList])
+    }, [postStatus])
 
     return (
         <div>
-            <Flex gap={'small'} wrap={'wrap'} style={{marginBottom: 12}}>
-                <Select
-                    allowClear
-                    placeholder='Category'
-                    style={{width: 180}}
-                    value={category ?? undefined}
-                    onChange={(value?: string) => setCategory(value ?? null)}
-                    options={categories.map(({name}: TagVO) => ({value: name, label: name.toUpperCase()}))}
-                />
-                <Select
-                    allowClear
-                    mode='multiple'
-                    placeholder='Tags'
-                    style={{minWidth: 260}}
-                    value={tagList}
-                    onChange={setTagList}
-                    options={tags.map(({name}: TagVO) => ({value: name, label: name.toUpperCase()}))}
-                />
-            </Flex>
             <Table<PostPreviewVO>
                 size={'small'}
                 scroll={{ x: true }}
@@ -87,6 +87,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                 dataSource={list}
                 rowKey={(postDetailVO: PostPreviewVO) => postDetailVO.id}
                 pagination={paginationProps}
+                onChange={onTableChange}
             >
                 <Column
                     <PostPreviewVO>
@@ -118,6 +119,9 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                     dataIndex='category'
                     key='category'
                     width={150}
+                    filterMultiple={false}
+                    filteredValue={category ? [category] : null}
+                    filters={categories.map(({name}: TagVO) => ({text: name.toUpperCase(), value: name}))}
                     render={(_, { category }: PostPreviewVO) =>
                         category ? (
                             <Tag style={{maxWidth: 150, overflow: 'hidden'}} color={'blue'}>
@@ -131,6 +135,9 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                     title='Tags'
                     dataIndex='tag_list'
                     key='tag_list'
+                    filterSearch={true}
+                    filteredValue={tagList.length ? tagList : null}
+                    filters={tags.map(({name}: TagVO) => ({text: name.toUpperCase(), value: name}))}
                     render={(_, {tag_list}: PostPreviewVO) => (
                         <>
                             {tag_list.map((tag: TagVO) => {
