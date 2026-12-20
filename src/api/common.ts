@@ -23,7 +23,7 @@ export const loginAPI = (loginRO: LoginRO) => {
 }
 
 export const logoutAPI = () => {
-    return http.get<null>('/logout')
+    return http.postVoid('/logout')
 }
 
 export const infoAPI = () => {

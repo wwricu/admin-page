@@ -3,10 +3,9 @@ import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, Tooltip,
 import {LockOutlined, SafetyOutlined} from '@ant-design/icons'
 import {PageVO, ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
+import {SHARE_ORIGIN} from "@/common.ts"
 
 const {Column} = Table
-
-const SHARE_ORIGIN = 'https://share.wwr.icu'
 
 const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
     const url = `${SHARE_ORIGIN}/s/${share.key}`
