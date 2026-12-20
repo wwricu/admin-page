@@ -1,4 +1,4 @@
-import {infoAPI, loginAPI} from "@/api/common.ts"
+import {loginAPI} from "@/api/common.ts"
 import {useLocation, useNavigate} from "react-router-dom"
 import {useEffect, useState} from "react"
 import {Form, Button, Input, message, Flex, theme} from "antd"
@@ -17,9 +17,11 @@ export default function LoginPage() {
     useEffect(() => {
         document.title = 'Admin - Login - wwr.icu'
         if (import.meta.env.PROD) {
-            infoAPI().then(
-            () => message.success('Logging in...', 1).then(
-            () => navigate('/'))).catch(() => {})
+            fetch('/api/info').then((response) => {
+                if (response.ok) {
+                    message.success('Logging in...', 1).then(() => navigate('/'))
+                }
+            }).catch(() => {})
         }
     }, [location.pathname, navigate])
 
