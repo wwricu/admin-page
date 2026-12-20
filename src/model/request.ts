@@ -25,7 +25,7 @@ export interface PostUpdateRO {
 export interface TagRO {
     id?: number | null
     name: string
-    type?: TagTypeEnum | null
+    type?: TagTypeEnum
 }
 
 export interface LoginRO {

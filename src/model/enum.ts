@@ -38,6 +38,9 @@ export enum ManageCommandEnum {
 }
 
 export enum EntityTypeEnum {
+    BLOG_POST = 'Post',
+    POST_TAG = 'Tag',
+    POST_CAT = 'Category',
     POST_IMAGE = 'Image',
     POST_COVER = 'Cover'
 }

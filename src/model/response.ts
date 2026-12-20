@@ -11,8 +11,8 @@ export interface PostResourceVO {
     id: number
     name: string | null
     key: string
-    url: string
-    type: PostResourceTypeEnum
+    url: string | null
+    type: PostResourceTypeEnum | null
 }
 
 export interface PostPreviewVO {
@@ -51,7 +51,7 @@ export interface PostFileUploadVO extends FileUploadVO {
 
 export interface TrashBinVO {
     id: number
-    name: string
+    name: string | null
     info: string | null
     type: EntityTypeEnum
     delete_time: string
@@ -67,13 +67,14 @@ export interface ShareInfoVO {
     key: string
     filename: string | null
     size: number | null
-    password_protected: boolean
+    has_password: boolean
+    has_text: boolean
     encrypted: boolean
     expire_time: string | null
     create_time: string
 }
 
 export interface ShareReadVO {
-    content: string | null
+    text: string | null
     url: string | null
 }

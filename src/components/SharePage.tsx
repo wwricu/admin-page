@@ -10,12 +10,12 @@ const SHARE_ORIGIN = 'https://share.wwr.icu'
 
 const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
     const url = `${SHARE_ORIGIN}/s/${share.key}`
-    const [content, setContent] = useState<string | null>(null)
+    const [text, setText] = useState<string | null>(null)
     const [expanded, setExpanded] = useState(false)
     useEffect(() => {
-        shareReadAPI(share.key).then(({content}) => setContent(content)).catch(() => {})
+        shareReadAPI(share.key).then(({text}) => setText(text)).catch(() => {})
     }, [share.key])
-    const longContent = content !== null && (content.length > 300 || content.split('\n').length > 6)
+    const longText = text !== null && (text.length > 300 || text.split('\n').length > 6)
     return (
         <Flex vertical align='center' gap='middle' style={{width: 320}}>
             <QRCode value={url} size={160} bordered={false}/>
@@ -48,11 +48,11 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                     Copy
                 </Typography.Text>
             </Flex>
-            {content !== null &&
+            {text !== null &&
                 <div style={{width: '100%'}}>
                     <Flex justify='space-between' align='center' style={{marginBottom: 4}}>
                         <Typography.Text type='secondary' style={{fontSize: 12}}>Text</Typography.Text>
-                        <Typography.Text copyable={{text: content}} style={{fontSize: 12}}>
+                        <Typography.Text copyable={{text: text}} style={{fontSize: 12}}>
                             Copy
                         </Typography.Text>
                     </Flex>
@@ -70,8 +70,8 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                         textAlign: 'left',
                         fontSize: 12,
                         lineHeight: 1.5,
-                    }}>{content}</pre>
-                    {longContent &&
+                    }}>{text}</pre>
+                    {longText &&
                         <Button type='link' size='small' style={{padding: 0}} onClick={() => setExpanded(!expanded)}>
                             {expanded ? 'Show less' : 'Show all'}
                         </Button>
@@ -146,10 +146,10 @@ const SharePage: React.FC = () => {
                     title='Name'
                     dataIndex='filename'
                     key='filename'
-                    render={(_, share: ShareInfoVO) =>
-                        <Tooltip title={displayName(share)}>
+                    render={(_, { filename }: ShareInfoVO) =>
+                        <Tooltip title={filename}>
                             <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                                {displayName(share)}
+                                {filename ?? '—'}
                             </div>
                         </Tooltip>
                     }
@@ -166,12 +166,22 @@ const SharePage: React.FC = () => {
                 />
                 <Column
                     <ShareInfoVO>
+                    title='Text'
+                    dataIndex='has_text'
+                    key='has_text'
+                    width={70}
+                    render={(_, { has_text }: ShareInfoVO) =>
+                        <div style={{whiteSpace: 'nowrap'}}>{has_text ? 'Yes' : '—'}</div>
+                    }
+                />
+                <Column
+                    <ShareInfoVO>
                     title='Password'
-                    dataIndex='password_protected'
-                    key='password_protected'
+                    dataIndex='has_password'
+                    key='has_password'
                     width={120}
-                    render={(_, { password_protected }: ShareInfoVO) =>
-                        password_protected
+                    render={(_, { has_password }: ShareInfoVO) =>
+                        has_password
                             ? <Tag color='gold' icon={<LockOutlined/>}>Protected</Tag>
                             : <div style={{whiteSpace: 'nowrap'}}>—</div>
                     }
