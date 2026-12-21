@@ -50,20 +50,23 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                 align='center'
                 style={{padding: '2px 2px 2px 10px', borderRadius: 8, background: '#f5f5f5'}}
             >
-                <Typography.Link
+                <a
                     href={url}
                     target='_blank'
                     rel='noreferrer'
-                    ellipsis={{tooltip: url}}
+                    title={url}
                     style={{
                         flex: 1,
                         minWidth: 0,
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                         fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
                         fontSize: 12,
                     }}
                 >
                     {url}
-                </Typography.Link>
+                </a>
                 {copyButton(url, 'link')}
             </Flex>
             {text !== null &&
@@ -229,7 +232,7 @@ const SharePage: React.FC = () => {
                     width={180}
                     render={(_, { expire_time }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>
-                            {expire_time === null ? 'Never' : `${formatTime(expire_time)}${isExpired(expire_time) ? ' (expired)' : ''}`}
+                            {expire_time === null ? '—' : `${formatTime(expire_time)}${isExpired(expire_time) ? ' (expired)' : ''}`}
                         </div>
                     }
                 />
