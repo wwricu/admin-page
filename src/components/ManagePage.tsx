@@ -5,8 +5,8 @@ import {logoutAPI} from '@/api/common.ts'
 import {getValueAPI} from '@/api/manage.ts'
 import {ConfigKeyEnum} from '@/model/enum.ts'
 import type {Action, Dialog, Section, Ui} from '@/manage/ui.ts'
+import {system} from '@/manage/ui.ts'
 import {site} from '@/manage/features/site.tsx'
-import {system} from '@/manage/features/system.ts'
 import {login} from '@/manage/features/login.tsx'
 
 const {Column} = Table
