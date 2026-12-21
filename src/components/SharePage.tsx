@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, Tooltip, Typography} from 'antd'
-import {LockOutlined, SafetyOutlined} from '@ant-design/icons'
+import {LockOutlined, SafetyOutlined, CopyOutlined, CheckOutlined} from '@ant-design/icons'
 import {PageVO, ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
 import {SHARE_ORIGIN} from "@/common.ts"
@@ -10,71 +10,81 @@ const {Column} = Table
 const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
     const url = `${SHARE_ORIGIN}/s/${share.key}`
     const [text, setText] = useState<string | null>(null)
-    const [expanded, setExpanded] = useState(false)
+    const [copied, setCopied] = useState<'link' | 'text' | null>(null)
+    const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
     useEffect(() => {
         shareReadAPI(share.key).then(({text}) => setText(text)).catch(() => {})
     }, [share.key])
-    const longText = text !== null && (text.length > 300 || text.split('\n').length > 6)
+
+    useEffect(() => () => {
+        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+    }, [])
+
+    const copy = async (value: string, field: 'link' | 'text') => {
+        try {
+            await navigator.clipboard.writeText(value)
+        } catch {
+            return
+        }
+        setCopied(field)
+        if (copyTimer.current !== null) clearTimeout(copyTimer.current)
+        copyTimer.current = setTimeout(() => setCopied(null), 1500)
+    }
+
+    const copyButton = (value: string, field: 'link' | 'text') => (
+        <Tooltip title={copied === field ? 'Copied' : 'Copy'}>
+            <Button
+                type='text'
+                size='small'
+                icon={copied === field ? <CheckOutlined/> : <CopyOutlined/>}
+                onClick={() => copy(value, field)}
+            />
+        </Tooltip>
+    )
+
     return (
-        <Flex vertical align='center' gap='middle' style={{width: 320}}>
-            <QRCode value={url} size={160} bordered={false}/>
+        <Flex vertical gap={'small'} style={{width: 300}}>
+            <QRCode value={url} size={160} bordered={false} style={{alignSelf: 'center'}}/>
             <Flex
                 align='center'
-                gap='small'
-                style={{
-                    width: '100%',
-                    padding: '5px 10px',
-                    border: '1px solid #f0f0f0',
-                    borderRadius: 6,
-                    background: '#fafafa',
-                }}
+                style={{padding: '2px 2px 2px 10px', borderRadius: 8, background: '#f5f5f5'}}
             >
                 <Typography.Link
                     href={url}
                     target='_blank'
                     rel='noreferrer'
+                    ellipsis={{tooltip: url}}
                     style={{
                         flex: 1,
                         minWidth: 0,
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
+                        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+                        fontSize: 12,
                     }}
                 >
                     {url}
                 </Typography.Link>
-                <Typography.Text copyable={{text: url}} style={{flexShrink: 0, fontSize: 12}}>
-                    Copy
-                </Typography.Text>
+                {copyButton(url, 'link')}
             </Flex>
             {text !== null &&
-                <div style={{width: '100%'}}>
-                    <Flex justify='space-between' align='center' style={{marginBottom: 4}}>
+                <div style={{padding: '6px 4px 6px 10px', borderRadius: 8, background: '#f5f5f5'}}>
+                    <Flex justify='space-between' align='center' style={{marginBottom: 2}}>
                         <Typography.Text type='secondary' style={{fontSize: 12}}>Text</Typography.Text>
-                        <Typography.Text copyable={{text: text}} style={{fontSize: 12}}>
-                            Copy
-                        </Typography.Text>
+                        {copyButton(text, 'text')}
                     </Flex>
-                    <pre style={{
-                        margin: 0,
-                        width: '100%',
-                        maxHeight: expanded ? 280 : 108,
-                        overflowY: expanded ? 'auto' : 'hidden',
-                        padding: 8,
-                        border: '1px solid #f0f0f0',
-                        borderRadius: 6,
-                        background: '#fafafa',
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                        textAlign: 'left',
-                        fontSize: 12,
-                        lineHeight: 1.5,
-                    }}>{text}</pre>
-                    {longText &&
-                        <Button type='link' size='small' style={{padding: 0}} onClick={() => setExpanded(!expanded)}>
-                            {expanded ? 'Show less' : 'Show all'}
-                        </Button>
-                    }
+                    <Typography.Paragraph
+                        style={{
+                            margin: 0,
+                            paddingRight: 6,
+                            fontSize: 12,
+                            lineHeight: 1.5,
+                            whiteSpace: 'pre-wrap',
+                            wordBreak: 'break-word',
+                        }}
+                        ellipsis={{rows: 6, expandable: 'collapsible', symbol: (expanded) => expanded ? 'Show less' : 'Show all'}}
+                    >
+                        {text}
+                    </Typography.Paragraph>
                 </div>
             }
             {share.filename !== null &&
@@ -168,11 +178,13 @@ const SharePage: React.FC = () => {
                     dataIndex='filename'
                     key='filename'
                     render={(_, { filename }: ShareInfoVO) =>
-                        <Tooltip title={filename}>
-                            <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                                {filename ?? '—'}
-                            </div>
-                        </Tooltip>
+                        filename === null
+                            ? <Typography.Text type='secondary'>Text share</Typography.Text>
+                            : <Tooltip title={filename}>
+                                <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
+                                    {filename}
+                                </div>
+                            </Tooltip>
                     }
                 />
                 <Column
@@ -183,16 +195,6 @@ const SharePage: React.FC = () => {
                     width={100}
                     render={(_, { size }: ShareInfoVO) =>
                         <div style={{whiteSpace: 'nowrap'}}>{size === null ? '—' : formatSize(size)}</div>
-                    }
-                />
-                <Column
-                    <ShareInfoVO>
-                    title='Text'
-                    dataIndex='has_text'
-                    key='has_text'
-                    width={70}
-                    render={(_, { has_text }: ShareInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>{has_text ? 'Yes' : '—'}</div>
                     }
                 />
                 <Column
@@ -253,7 +255,6 @@ const SharePage: React.FC = () => {
                                 ? <Popover
                                     trigger='click'
                                     placement='bottom'
-                                    title={displayName(share)}
                                     content={<ShareCard share={share}/>}
                                 >
                                     <Button size='small'>
