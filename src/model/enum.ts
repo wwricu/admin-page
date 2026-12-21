@@ -16,9 +16,7 @@ export enum PostResourceTypeEnum {
 export enum ConfigKeyEnum {
     ABOUT_CONTENT = 'about_content',
     SITE_TITLE = 'site_title',
-    SITE_TAGLINE = 'site_tagline',
-    TOTP_ENFORCE = 'totp_enforce',
-    USERNAME = 'username'
+    SITE_TAGLINE = 'site_tagline'
 }
 
 export enum ManageCommandEnum {

@@ -63,6 +63,12 @@ export interface SessionVO {
     last_active: string
 }
 
+export interface AccountVO {
+    username: string
+    totp_enforced: boolean
+    sessions: SessionVO[]
+}
+
 export interface ShareInfoVO {
     key: string
     filename: string | null

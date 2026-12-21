@@ -1,9 +1,7 @@
 import {useEffect, useState} from 'react'
 import {Button, Flex, Input, message, Modal, Popconfirm, Table} from 'antd'
-import {useNavigate} from 'react-router-dom'
-import {logoutAPI} from '@/api/common.ts'
-import {getValueAPI} from '@/api/manage.ts'
-import {ConfigKeyEnum} from '@/model/enum.ts'
+import {infoAPI} from '@/api/common.ts'
+import {AccountVO} from '@/model/response.ts'
 import type {Action, Dialog, Section, Ui} from '@/manage/ui.ts'
 import {site} from '@/manage/features/site.tsx'
 import {system} from '@/manage/features/system.ts'
@@ -15,25 +13,23 @@ export default function ManagePage() {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [dialog, setDialog] = useState<Dialog | null>(null)
     const [submitting, setSubmitting] = useState(false)
-    const [totpEnforce, setTotpEnforce] = useState<boolean | null>(null)
-    const navigate = useNavigate()
+    const [account, setAccount] = useState<AccountVO | null>(null)
 
-    const loadTotpEnforce = () => getValueAPI(ConfigKeyEnum.TOTP_ENFORCE)
-        .then((value) => setTotpEnforce(value !== null))
+    const loadAccount = () => infoAPI()
+        .then(setAccount)
         .catch(() => {})
 
     useEffect(() => {
         document.title = 'Admin - Management - wwr.icu'
-        loadTotpEnforce()
+        loadAccount()
     }, [])
 
     const ui: Ui = {
         notify: (content) => messageApi.success(content).then(),
         dialog: setDialog,
-        relogin: () => logoutAPI().catch(() => {}).then(() => navigate('/login')),
     }
 
-    const sections: Section[] = [site(ui), login(ui, {enforced: totpEnforce, reload: loadTotpEnforce}), system()]
+    const sections: Section[] = [site(ui), login(ui, {account, reload: loadAccount}), system()]
 
     const run = async (task: () => Promise<void> | void, success?: string): Promise<boolean> => {
         try {

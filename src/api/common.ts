@@ -1,4 +1,4 @@
-import {PostFileUploadVO, SessionVO} from "@/model/response"
+import {AccountVO, PostFileUploadVO} from "@/model/response"
 import {LoginRO} from "@/model/request.ts"
 import {PostResourceTypeEnum} from "@/model/enum.ts"
 import {http} from "@/common.ts"
@@ -27,5 +27,5 @@ export const logoutAPI = () => {
 }
 
 export const infoAPI = () => {
-    return http.get<SessionVO[]>('/info')
+    return http.get<AccountVO>('/info')
 }
