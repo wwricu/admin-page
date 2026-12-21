@@ -1,7 +1,7 @@
 import {loginAPI} from "@/api/common.ts"
 import {useLocation, useNavigate} from "react-router-dom"
 import {useEffect, useState} from "react"
-import {Form, Button, Input, message, Flex, theme} from "antd"
+import {Form, Button, Checkbox, Input, message, Flex, theme} from "antd"
 import {LockOutlined, UserOutlined} from "@ant-design/icons"
 import {LoginRO} from "@/model/request.ts"
 import {HttpError} from "@/common.ts"
@@ -58,8 +58,8 @@ export default function LoginPage() {
                             loginForm.submit()
                         }
                     }}
-                    onFinish={(record: Record<string, string>) =>
-                        loginAPI({username: record.username, password: record.password, totp: record.totp}).then(
+                    onFinish={(record: LoginRO) =>
+                        loginAPI(record).then(
                             () => navigate('/')).catch(
                             (err: HttpError) => {
                                 loginForm.setFieldsValue({ totp: '' })
@@ -91,6 +91,9 @@ export default function LoginPage() {
                             rules={[{ required: true, message: 'Please input your password!' }]}
                         >
                             <Input.Password size='large' prefix={<LockOutlined/>}/>
+                        </Form.Item>
+                        <Form.Item<LoginRO> name="trust" valuePropName="checked" style={{marginTop: -8, marginBottom: 16}}>
+                            <Checkbox>Trust this device</Checkbox>
                         </Form.Item>
                         <Form.Item style={{marginBottom: 0}}>
                             <Button block size='large' type="primary" htmlType="submit">Login</Button>

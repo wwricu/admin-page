@@ -32,6 +32,7 @@ export interface LoginRO {
     username: string
     password: string
     totp?: string | null
+    trust?: boolean
 }
 
 export interface TrashBinRO {
