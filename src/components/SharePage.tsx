@@ -44,11 +44,17 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
     )
 
     return (
-        <Flex vertical gap={'small'} style={{width: 300}}>
-            <QRCode value={url} size={160} bordered={false} style={{alignSelf: 'center'}}/>
+        <Flex vertical gap={'small'} style={{width: 280}}>
+            <QRCode value={url} size={180} bordered={false} style={{alignSelf: 'center'}}/>
             <Flex
                 align='center'
-                style={{padding: '2px 2px 2px 10px', borderRadius: 8, background: '#f5f5f5'}}
+                style={{
+                    alignSelf: 'center',
+                    maxWidth: '100%',
+                    padding: '2px 2px 2px 10px',
+                    borderRadius: 8,
+                    background: '#f5f5f5',
+                }}
             >
                 <a
                     href={url}
@@ -56,7 +62,6 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                     rel='noreferrer'
                     title={url}
                     style={{
-                        flex: 1,
                         minWidth: 0,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -181,13 +186,11 @@ const SharePage: React.FC = () => {
                     dataIndex='filename'
                     key='filename'
                     render={(_, { filename }: ShareInfoVO) =>
-                        filename === null
-                            ? <Typography.Text type='secondary'>Text share</Typography.Text>
-                            : <Tooltip title={filename}>
-                                <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
-                                    {filename}
-                                </div>
-                            </Tooltip>
+                        <Tooltip title={filename}>
+                            <div style={{whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}}>
+                                {filename ?? '—'}
+                            </div>
+                        </Tooltip>
                     }
                 />
                 <Column
@@ -230,11 +233,23 @@ const SharePage: React.FC = () => {
                     dataIndex='expire_time'
                     key='expire_time'
                     width={180}
-                    render={(_, { expire_time }: ShareInfoVO) =>
-                        <div style={{whiteSpace: 'nowrap'}}>
-                            {expire_time === null ? '—' : `${formatTime(expire_time)}${isExpired(expire_time) ? ' (expired)' : ''}`}
-                        </div>
-                    }
+                    render={(_, { expire_time }: ShareInfoVO) => {
+                        if (expire_time === null) {
+                            return <div style={{whiteSpace: 'nowrap'}}>—</div>
+                        }
+                        const expired = isExpired(expire_time)
+                        return (
+                            <Tooltip title={expired ? 'Expired' : undefined}>
+                                <Typography.Text
+                                    type={expired ? 'secondary' : undefined}
+                                    delete={expired}
+                                    style={{whiteSpace: 'nowrap'}}
+                                >
+                                    {formatTime(expire_time)}
+                                </Typography.Text>
+                            </Tooltip>
+                        )
+                    }}
                 />
                 <Column
                     <ShareInfoVO>
