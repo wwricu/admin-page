@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, Tooltip, Typography} from 'antd'
+import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, theme, Tooltip, Typography} from 'antd'
 import {LockOutlined, SafetyOutlined, CopyOutlined, CheckOutlined} from '@ant-design/icons'
 import {PageVO, ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
@@ -8,6 +8,7 @@ import {SHARE_ORIGIN} from "@/common.ts"
 const {Column} = Table
 
 const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
+    const {token} = theme.useToken()
     const url = `${SHARE_ORIGIN}/s/${share.key}`
     const [text, setText] = useState<string | null>(null)
     const [copied, setCopied] = useState<'link' | 'text' | null>(null)
@@ -45,15 +46,23 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
 
     return (
         <Flex vertical gap={'small'} style={{width: 280}}>
-            <QRCode value={url} size={180} bordered={false} style={{alignSelf: 'center'}}/>
+            <Flex
+                justify='center'
+                style={{
+                    padding: 24,
+                    background: '#fff',
+                    border: `1px solid ${token.colorBorderSecondary}`,
+                    borderRadius: 8,
+                }}
+            >
+                <QRCode type='svg' value={url} size={230} color='#000' bgColor='#fff' bordered={false}/>
+            </Flex>
             <Flex
                 align='center'
                 style={{
-                    alignSelf: 'center',
-                    maxWidth: '100%',
                     padding: '2px 2px 2px 10px',
                     borderRadius: 8,
-                    background: '#f5f5f5',
+                    background: token.colorFillTertiary,
                 }}
             >
                 <a
@@ -62,6 +71,7 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                     rel='noreferrer'
                     title={url}
                     style={{
+                        flex: 1,
                         minWidth: 0,
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
@@ -75,7 +85,7 @@ const ShareCard: React.FC<{ share: ShareInfoVO }> = ({share}) => {
                 {copyButton(url, 'link')}
             </Flex>
             {text !== null &&
-                <div style={{padding: '6px 4px 6px 10px', borderRadius: 8, background: '#f5f5f5'}}>
+                <div style={{padding: '6px 4px 6px 10px', borderRadius: 8, background: token.colorFillTertiary}}>
                     <Flex justify='space-between' align='center' style={{marginBottom: 2}}>
                         <Typography.Text type='secondary' style={{fontSize: 12}}>Text</Typography.Text>
                         {copyButton(text, 'text')}
@@ -182,7 +192,7 @@ const SharePage: React.FC = () => {
             >
                 <Column
                     <ShareInfoVO>
-                    title='Name'
+                    title='Filename'
                     dataIndex='filename'
                     key='filename'
                     render={(_, { filename }: ShareInfoVO) =>
