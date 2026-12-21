@@ -1,9 +1,9 @@
 import {Button, Flex, Input, Popconfirm, Table} from 'antd'
-import {enrollTotpAPI, runCommandAPI} from '@/api/manage.ts'
+import {enrollTotpAPI, getValueAPI, runCommandAPI} from '@/api/manage.ts'
 import {infoAPI} from '@/api/common.ts'
 import {LoginRO} from '@/model/request.ts'
-import {AccountVO, SessionVO} from '@/model/response.ts'
-import {ManageCommandEnum} from '@/model/enum.ts'
+import {SessionVO} from '@/model/response.ts'
+import {ConfigKeyEnum, ManageCommandEnum} from '@/model/enum.ts'
 import type {Section, Ui} from '@/manage/ui.ts'
 
 const withField = (value: string, field: 'username' | 'password', text: string) =>
@@ -19,10 +19,10 @@ const shortUA = (ua: string) => {
     return `${os} ${names[browser[1]] ?? browser[1]} ${browser[2]}`.trim()
 }
 
-const write = (command: ManageCommandEnum, reload: () => Promise<void>, value = '') =>
-    runCommandAPI(command, value).then(reload)
+const write = (ui: Ui, command: ManageCommandEnum, value = '') =>
+    runCommandAPI(command, value).then(ui.relogin)
 
-export const login = (ui: Ui, {account, reload}: {account: AccountVO | null; reload: () => Promise<void>}): Section => ({
+export const login = (ui: Ui, {enforced, reload}: {enforced: boolean | null; reload: () => Promise<void>}): Section => ({
     key: 'login',
     title: 'Auth',
     actions: [
@@ -31,7 +31,7 @@ export const login = (ui: Ui, {account, reload}: {account: AccountVO | null; rel
             run: async () => ui.dialog({
                 title: 'Active sessions',
                 width: 720,
-                value: JSON.stringify((await infoAPI()).sessions),
+                value: JSON.stringify(await infoAPI()),
                 body: (value, onChange) => {
                     const sessions = JSON.parse(value) as SessionVO[]
                     const logout = (id: string) => runCommandAPI(ManageCommandEnum.LOGOUT, id).then(() => {
@@ -65,7 +65,7 @@ export const login = (ui: Ui, {account, reload}: {account: AccountVO | null; rel
             label: 'Set username and password',
             run: async () => ui.dialog({
                 title: 'Set username and password',
-                value: JSON.stringify({username: account?.username ?? '', password: ''}),
+                value: JSON.stringify({username: (await getValueAPI(ConfigKeyEnum.USERNAME)) ?? '', password: ''}),
                 body: (value, onChange) => {
                     const {username, password} = JSON.parse(value) as LoginRO
                     return (
@@ -75,16 +75,16 @@ export const login = (ui: Ui, {account, reload}: {account: AccountVO | null; rel
                         </Flex>
                     )
                 },
-                onSubmit: (value) => write(ManageCommandEnum.SET_LOGIN, reload, value),
+                onSubmit: (value) => write(ui, ManageCommandEnum.SET_LOGIN, value),
             }),
         },
         {
             label: 'Reset all to default',
             confirm: 'Sure to reset username and password to default?',
             success: 'success',
-            run: () => write(ManageCommandEnum.RESET_LOGIN, reload),
+            run: () => write(ui, ManageCommandEnum.RESET_LOGIN),
         },
-        ...(account === null ? [] : [account.totp_enforced ? {
+        ...(enforced === null ? [] : [enforced ? {
             label: 'Disable TOTP',
             confirm: 'Sure to disable TOTP protection?',
             success: 'success',

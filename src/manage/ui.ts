@@ -21,4 +21,5 @@ export type Dialog = {
 export type Ui = {
     notify: (content: string) => void
     dialog: (dialog: Dialog) => void
+    relogin: () => void
 }
