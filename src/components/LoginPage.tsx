@@ -1,8 +1,8 @@
 import {loginAPI} from "@/api/common.ts"
 import {useLocation, useNavigate} from "react-router-dom"
 import {useEffect, useState} from "react"
-import {Form, Button, Checkbox, Input, message, Flex, theme} from "antd"
-import {LockOutlined, UserOutlined} from "@ant-design/icons"
+import {Form, Button, Checkbox, Input, message, Flex, theme, Tooltip} from "antd"
+import {LockOutlined, QuestionCircleOutlined, UserOutlined} from "@ant-design/icons"
 import {LoginRO} from "@/model/request.ts"
 import {HttpError} from "@/common.ts"
 import icon from '/doge.png'
@@ -89,11 +89,22 @@ export default function LoginPage() {
                         <Form.Item<LoginRO>
                             name="password"
                             rules={[{ required: true, message: 'Please input your password!' }]}
+                            style={{marginBottom: 16}}
                         >
                             <Input.Password size='large' prefix={<LockOutlined/>}/>
                         </Form.Item>
-                        <Form.Item<LoginRO> name="trust" valuePropName="checked" style={{marginTop: -8, marginBottom: 16}}>
-                            <Checkbox>Trust this device</Checkbox>
+                        <Form.Item<LoginRO> name="trust" valuePropName="checked" style={{marginBottom: 24}}>
+                            <Checkbox>
+                                <span style={{display: 'inline-flex', alignItems: 'center', gap: 6}}>
+                                    Trust this device
+                                    <Tooltip title='Stay signed in for 1 year on this browser'>
+                                        <QuestionCircleOutlined
+                                            onClick={(e) => e.stopPropagation()}
+                                            style={{fontSize: 12, color: token.colorTextQuaternary}}
+                                        />
+                                    </Tooltip>
+                                </span>
+                            </Checkbox>
                         </Form.Item>
                         <Form.Item style={{marginBottom: 0}}>
                             <Button block size='large' type="primary" htmlType="submit">Login</Button>
