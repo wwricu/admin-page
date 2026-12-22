@@ -1,5 +1,7 @@
 import {EntityTypeEnum, PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 
+export type LoginStatus = 'ok' | 'need_totp'
+
 export interface TagVO {
     id: number
     name: string

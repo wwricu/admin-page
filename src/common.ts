@@ -62,7 +62,7 @@ const send = async <T>(url: string, init: RequestInit, expectBody: boolean): Pro
 
     if (!response.ok) {
         const errorMsg = detailText((data as { detail?: unknown } | undefined)?.detail) || `Request failed (${response.status})`
-        if (errorMsg !== 'Please input TOTP') message.error(errorMsg).then()
+        message.error(errorMsg).then()
 
         if (response.status === 401 && !window.location.pathname.startsWith('/login')) {
             const {router} = await import('@/App')

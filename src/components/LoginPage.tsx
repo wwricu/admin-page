@@ -4,7 +4,6 @@ import {useEffect, useState} from "react"
 import {Form, Button, Checkbox, Input, message, Flex, theme, Tooltip} from "antd"
 import {LockOutlined, QuestionCircleOutlined, UserOutlined} from "@ant-design/icons"
 import {LoginRO} from "@/model/request.ts"
-import {HttpError} from "@/common.ts"
 import icon from '/doge.png'
 
 export default function LoginPage() {
@@ -59,14 +58,14 @@ export default function LoginPage() {
                         }
                     }}
                     onFinish={(record: LoginRO) =>
-                        loginAPI(record).then(
-                            () => navigate('/')).catch(
-                            (err: HttpError) => {
-                                loginForm.setFieldsValue({ totp: '' })
-                                if (err.status === 401 && err.message === 'Please input TOTP') {
-                                    setLoginPhase('totp')
-                                }
-                            })
+                        loginAPI(record).then((loginStatus) => {
+                            if (loginStatus === 'need_totp') {
+                                loginForm.setFieldsValue({totp: ''})
+                                setLoginPhase('totp')
+                                return
+                            }
+                            navigate('/')
+                        }).catch(() => loginForm.setFieldsValue({totp: ''}))
                     }
                 >
                     <Flex justify='center' align='center' gap='middle' style={{height: 72, width: '100%', marginBottom: 8}}>

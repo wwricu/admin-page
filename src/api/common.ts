@@ -1,4 +1,4 @@
-import {PostFileUploadVO, SessionVO} from "@/model/response"
+import {LoginStatus, PostFileUploadVO, SessionVO} from "@/model/response"
 import {LoginRO} from "@/model/request.ts"
 import {http} from "@/common.ts"
 
@@ -17,7 +17,7 @@ export const uploadFileAPI = async (postId: number, file: File) => {
 }
 
 export const loginAPI = (loginRO: LoginRO) => {
-    return http.postVoid('/login', loginRO)
+    return http.post<LoginStatus>('/login', loginRO)
 }
 
 export const logoutAPI = () => {
