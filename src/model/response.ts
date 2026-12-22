@@ -60,6 +60,7 @@ export interface TrashBinVO {
 export interface SessionVO {
     id: string
     ua: string
+    trust: boolean
     last_active: string
 }
 

@@ -1,7 +1,6 @@
-import {Button, Flex, Input, Popconfirm, Table} from 'antd'
+import {Button, Input, Popconfirm, Table} from 'antd'
 import {enrollTotpAPI, getValueAPI, runCommandAPI} from '@/api/manage.ts'
 import {infoAPI} from '@/api/common.ts'
-import {LoginRO} from '@/model/request.ts'
 import {SessionVO} from '@/model/response.ts'
 import {ConfigKeyEnum, ManageCommandEnum} from '@/model/enum.ts'
 import type {Action, Section, Ui} from '@/manage/ui.ts'
@@ -18,9 +17,7 @@ const shortUA = (ua: string) => {
     return `${os} ${BROWSER_NAMES[browser[1]] ?? browser[1]} ${browser[2]}`.trim()
 }
 
-const withField = (value: string, patch: Partial<LoginRO>) => JSON.stringify({...JSON.parse(value) as LoginRO, ...patch})
-
-/** Credential changes log every session out, so they end with a re-login */
+/** Resetting reverts to the configured defaults, so the current credentials must be retyped */
 const write = (ui: Ui, command: ManageCommandEnum, value = '') => runCommandAPI(command, value).then(ui.relogin)
 
 const sessionsAction = (ui: Ui): Action => ({
@@ -43,6 +40,7 @@ const sessionsAction = (ui: Ui): Action => ({
                     pagination={false}
                     columns={[
                         {title: 'UA', dataIndex: 'ua', ellipsis: true, render: (ua: string) => <span title={ua}>{shortUA(ua)}</span>},
+                        {title: 'Expiry', dataIndex: 'trust', width: 90, render: (trust: boolean) => (trust ? '1 year' : '7 days')},
                         {title: 'Last active', dataIndex: 'last_active', width: 150, render: (v: string) => v.slice(0, 16).replace('T', ' ')},
                         {
                             title: '', width: 80,
@@ -59,23 +57,25 @@ const sessionsAction = (ui: Ui): Action => ({
     }),
 })
 
-const credentialAction = (ui: Ui): Action => ({
-    label: 'Set username and password',
+const credentialActions = (ui: Ui): Action[] => [{
+    label: 'Set username',
     run: async () => ui.dialog({
-        title: 'Set username and password',
-        value: JSON.stringify({username: (await getValueAPI(ConfigKeyEnum.USERNAME)) ?? '', password: ''}),
-        body: (value, onChange) => {
-            const {username, password} = JSON.parse(value) as LoginRO
-            return (
-                <Flex vertical gap='small'>
-                    <Input value={username} placeholder='Username (3+ chars, letter first)' onChange={(e) => onChange(withField(value, {username: e.target.value}))}/>
-                    <Input.Password value={password} placeholder='New password (8-64 ASCII characters)' onChange={(e) => onChange(withField(value, {password: e.target.value}))}/>
-                </Flex>
-            )
-        },
-        onSubmit: (value) => write(ui, ManageCommandEnum.SET_LOGIN, value),
+        title: 'Set username',
+        value: (await getValueAPI(ConfigKeyEnum.USERNAME)) ?? '',
+        input: {placeholder: 'Username (3+ chars, letter first)'},
+        onSubmit: (value) => runCommandAPI(ManageCommandEnum.SET_USERNAME, value),
     }),
-})
+}, {
+    label: 'Set password',
+    run: () => ui.dialog({
+        title: 'Set password',
+        value: '',
+        body: (value, onChange) => (
+            <Input.Password value={value} placeholder='New password (8-64 ASCII characters)' onChange={(e) => onChange(e.target.value)}/>
+        ),
+        onSubmit: (value) => runCommandAPI(ManageCommandEnum.SET_PASSWORD, value),
+    }),
+}]
 
 /** TOTP can only be toggled once the server has told us its current state */
 const totpActions = (ui: Ui, enforced: boolean | null, reload: () => Promise<void>): Action[] => {
@@ -112,7 +112,7 @@ export const login = (ui: Ui, {enforced, reload}: {enforced: boolean | null; rel
     title: 'Auth',
     actions: [
         sessionsAction(ui),
-        credentialAction(ui),
+        ...credentialActions(ui),
         {
             label: 'Reset all to default',
             confirm: 'Sure to reset username and password to default?',
