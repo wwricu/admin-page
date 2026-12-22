@@ -3,7 +3,7 @@ import {message} from "antd"
 
 export const RefreshContext = createContext<{ key: boolean, triggerRefresh: () => void } | null>(null)
 
-export const SHARE_ORIGIN = import.meta.env.VITE_SHARE_ORIGIN ?? 'http://localhost:3100'
+export const SHARE_ORIGIN = import.meta.env.VITE_SHARE_ORIGIN ?? ''
 
 export const useRefresh = () => {
     // Get context in element wrapped by RefreshProvider who give context
