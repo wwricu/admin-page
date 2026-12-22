@@ -1,15 +1,13 @@
 import {PostFileUploadVO, SessionVO} from "@/model/response"
 import {LoginRO} from "@/model/request.ts"
-import {PostResourceTypeEnum} from "@/model/enum.ts"
 import {http} from "@/common.ts"
 
 
-export const uploadFileAPI = async (postId: number, file: File, fileType: PostResourceTypeEnum) => {
+export const uploadFileAPI = async (postId: number, file: File) => {
     const {put_url, ...fileUploadVO} = await http.post<PostFileUploadVO>('/post/upload', {
         post_id: postId,
         filename: file.name,
-        size: file.size,
-        file_type: fileType
+        size: file.size
     })
     const response = await fetch(put_url, {method: 'PUT', body: file})
     if (!response.ok) {

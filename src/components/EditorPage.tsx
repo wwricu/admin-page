@@ -18,7 +18,7 @@ import {
 import {getAllTag} from '@/api/tag.ts'
 import {uploadFileAPI} from '@/api/common.ts'
 import {PostUpdateRO} from '@/model/request.ts'
-import {PostResourceTypeEnum, PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
+import {PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 import {DownOutlined, LoadingOutlined, PlusOutlined, UpOutlined} from "@ant-design/icons"
 import ImgCrop from "antd-img-crop"
 import {useBlocker, useNavigate, useParams} from "react-router-dom"
@@ -222,7 +222,7 @@ export default function EditorPage() {
                             onChange={onChange}
                             customRequest={async (options) => {
                                 try {
-                                    options.onSuccess?.(await uploadFileAPI(postId, options.file as File, PostResourceTypeEnum.COVER_IMAGE))
+                                    options.onSuccess?.(await uploadFileAPI(postId, options.file as File))
                                 } catch (error) {
                                     options.onError?.(error as Error)
                                 }

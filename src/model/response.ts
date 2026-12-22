@@ -1,4 +1,4 @@
-import {EntityTypeEnum, PostResourceTypeEnum, PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
+import {EntityTypeEnum, PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 
 export interface TagVO {
     id: number
@@ -12,7 +12,6 @@ export interface PostResourceVO {
     name: string | null
     key: string
     url: string | null
-    type: PostResourceTypeEnum | null
 }
 
 export interface PostPreviewVO {

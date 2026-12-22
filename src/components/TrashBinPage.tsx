@@ -100,7 +100,7 @@ const TrashBinPage: React.FC = () => {
                                     variant='outlined'
                                     size='small'
                                     color='primary'
-                                    disabled={trashBinVO.type === EntityTypeEnum.POST_COVER || trashBinVO.type === EntityTypeEnum.POST_IMAGE}>
+                                    disabled={trashBinVO.type === EntityTypeEnum.POST_IMAGE}>
                                     Recover
                                 </Button>
                             </Popconfirm>

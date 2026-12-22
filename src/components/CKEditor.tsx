@@ -19,7 +19,6 @@ import {
 import 'ckeditor5/ckeditor5.css'
 import '@/ckeditor.css'
 
-import {PostResourceTypeEnum} from "@/model/enum.ts"
 import {uploadFileAPI} from "@/api/common.ts"
 import {beforeUpload} from "@/common.ts"
 
@@ -32,7 +31,6 @@ declare module '@ckeditor/ckeditor5-core' {
 
 interface CKEditorUploaderConfig {
     postId: number
-    fileType: PostResourceTypeEnum
 }
 
 type EditorProps = {
@@ -64,11 +62,9 @@ class CKEditorUploader extends Plugin {
 
 class CKEditorUploadAdaptor implements UploadAdapter {
     public loader: FileLoader
-    readonly fileType: PostResourceTypeEnum
     readonly postId: number
 
     constructor(loader: FileLoader, options : CKEditorUploaderConfig) {
-        this.fileType = options.fileType
         this.postId = options.postId
         this.loader = loader
     }
@@ -78,7 +74,7 @@ class CKEditorUploadAdaptor implements UploadAdapter {
         if (!file || !beforeUpload(file)) {
             throw new Error('failed')
         }
-        const {location, name} = await uploadFileAPI(this.postId, file, this.fileType)
+        const {location, name} = await uploadFileAPI(this.postId, file)
         return {default: location, name}
     }
 }
@@ -131,8 +127,7 @@ export const PostEditor = ({content, setContent, postId}: EditorProps) => {
                     ],
                 },
                 uploader: {
-                    postId: postId,
-                    fileType: PostResourceTypeEnum.IMAGE
+                    postId: postId
                 }
             }}
         />

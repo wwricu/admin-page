@@ -8,11 +8,6 @@ export enum PostStatusEnum {
     DRAFT = 'draft'
 }
 
-export enum PostResourceTypeEnum {
-    IMAGE = 'image',
-    COVER_IMAGE = 'cover'
-}
-
 export enum ConfigKeyEnum {
     ABOUT_CONTENT = 'about_content',
     SITE_TITLE = 'site_title',
@@ -42,6 +37,5 @@ export enum EntityTypeEnum {
     BLOG_POST = 'Post',
     POST_TAG = 'Tag',
     POST_CAT = 'Category',
-    POST_IMAGE = 'Image',
-    POST_COVER = 'Cover'
+    POST_IMAGE = 'Image'
 }
