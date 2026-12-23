@@ -21,7 +21,7 @@ export const updatePostDetailAPI = (postUpdateRO: PostUpdateRO) => {
 }
 
 export const updatePostStatusDetailAPI = (postId: number, postStatusEnum: PostStatusEnum) => {
-    return http.postVoid(`/post/status/${postId}`, {status: postStatusEnum})
+    return http.postVoid(`/post/status/${postId}/${postStatusEnum}`)
 }
 
 export const deletePostAPI = (postId: string | number) => {
