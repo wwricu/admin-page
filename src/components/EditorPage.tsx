@@ -71,6 +71,29 @@ const sameDraft = (a: Draft, b: Draft) =>
     tagKey(a.tags) === tagKey(b.tags) &&
     a.coverId === b.coverId
 
+const draftKey = (postId: number) => `draft:${postId}`
+
+type StoredDraft = { draft: Draft, time: number }
+
+const readDraft = (postId: number): StoredDraft | null => {
+    try {
+        const {draft, time} = JSON.parse(localStorage.getItem(draftKey(postId)) ?? 'null') ?? {}
+        const valid = typeof time === 'number' && typeof draft?.title === 'string' &&
+            typeof draft?.preview === 'string' && typeof draft?.content === 'string' && Array.isArray(draft?.tags)
+        return valid ? {draft, time} : null
+    } catch {
+        return null
+    }
+}
+
+const clearDraft = (postId: number) => {
+    try {
+        localStorage.removeItem(draftKey(postId))
+    } catch {
+        // ignore storage unavailable
+    }
+}
+
 export default function EditorPage() {
     const [draft, setDraft] = useState<Draft>(emptyDraft)
     const [allTags, setAllTags] = useState<TagItem[]>([])
@@ -80,6 +103,7 @@ export default function EditorPage() {
     const [loading, setLoading] = useState(false)
     const [loaded, setLoaded] = useState(false)
     const [loadFailed, setLoadFailed] = useState(false)
+    const [restorable, setRestorable] = useState<(StoredDraft & { remoteTime: number }) | null>(null)
     const loadedDraft = useRef<Draft | null>(null)
     const loadRef = useRef(0)
     const { modal } = AntdApp.useApp()
@@ -122,6 +146,8 @@ export default function EditorPage() {
             return // already toasted in the http layer
         }
         loadedDraft.current = draft
+        clearDraft(postId)
+        setRestorable(null)
         messageApi.info('success').then()
     }
 
@@ -133,6 +159,7 @@ export default function EditorPage() {
         const req = ++loadRef.current
         setLoaded(false)
         setLoadFailed(false)
+        setRestorable(null)
         getAllTag(TagTypeEnum.POST_TAG).then((tagList: TagVO[]) => {
             setAllTags(toTagItems(tagList))
         }).catch(() => {})
@@ -154,6 +181,11 @@ export default function EditorPage() {
         setDraft(next)
         setLoaded(true)
         document.title = `Admin - ${next.title} - wwr.icu`
+
+        const stored = readDraft(postId)
+        setRestorable(stored !== null && !sameDraft(stored.draft, next)
+            ? {...stored, remoteTime: new Date(`${postDetailVO.update_time}Z`).getTime()}
+            : null)
     }
 
     useEffect(() => {
@@ -174,19 +206,39 @@ export default function EditorPage() {
             okText: 'Discard',
             okButtonProps: {danger: true},
             cancelText: 'Keep editing',
-            onOk: () => blocker.proceed(),
+            onOk: () => {
+                clearDraft(postId)
+                blocker.proceed()
+            },
             onCancel: () => blocker.reset(),
         })
-    }, [blocker, modal])
+    }, [blocker, modal, postId])
 
     useEffect(() => {
         if (!isDirty) {
+            if (loaded && restorable === null) {
+                clearDraft(postId)
+            }
             return
         }
-        const warn = (event: BeforeUnloadEvent) => event.preventDefault()
+        const flush = () => {
+            try {
+                localStorage.setItem(draftKey(postId), JSON.stringify({draft, time: Date.now()}))
+            } catch {
+                // storage full: the leave confirmation stays the only guard
+            }
+        }
+        const timer = setTimeout(flush, 1000)
+        const warn = (event: BeforeUnloadEvent) => {
+            flush()
+            event.preventDefault()
+        }
         window.addEventListener('beforeunload', warn)
-        return () => window.removeEventListener('beforeunload', warn)
-    }, [isDirty])
+        return () => {
+            clearTimeout(timer)
+            window.removeEventListener('beforeunload', warn)
+        }
+    }, [draft, isDirty, loaded, postId, restorable])
 
     const moreOptionPanel = (
         <Flex vertical gap='small' style={{ paddingTop: 16, paddingBottom: 16, ...(hidePublishOption ? {display: 'none'} : {}) }}>
@@ -266,6 +318,21 @@ export default function EditorPage() {
                         message='Failed to load this post'
                         description='Nothing has been changed. Retry, or pick another post.'
                         action={<Button size='small' onClick={load}>Retry</Button>}
+                    />
+                }
+                {
+                    restorable !== null &&
+                    <Alert
+                        type='warning'
+                        showIcon
+                        message='Unsaved local draft found'
+                        description={`Local draft saved at ${new Date(restorable.time).toLocaleString()}, remote version updated at ${new Date(restorable.remoteTime).toLocaleString()}.`}
+                        action={
+                            <Flex gap='small'>
+                                <Button size='small' onClick={() => { setDraft(restorable.draft); setRestorable(null) }}>Restore</Button>
+                                <Button size='small' onClick={() => { clearDraft(postId); setRestorable(null) }}>Discard</Button>
+                            </Flex>
+                        }
                     />
                 }
                 {
