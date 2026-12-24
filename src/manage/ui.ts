@@ -6,6 +6,7 @@ export type Action = {
     label: string
     confirm?: string
     success?: string
+    danger?: boolean
     run: () => Promise<void> | void
 }
 
@@ -26,10 +27,11 @@ export type Ui = {
     relogin: () => void
 }
 
-const commandAction = (label: string, command: ManageCommandEnum, confirm: string, success: string): Action => ({
+const commandAction = (label: string, command: ManageCommandEnum, confirm: string, success: string, danger = false): Action => ({
     label,
     confirm,
     success,
+    danger,
     run: () => runCommandAPI(command),
 })
 
@@ -38,7 +40,7 @@ export const system = (): Section => ({
     title: 'System',
     actions: [
         commandAction('Backup database', ManageCommandEnum.BACKUP, 'Sure to backup database? This will override cloud database', 'Database backup submitted'),
-        commandAction('Reset database', ManageCommandEnum.RESTORE, 'Sure to reset database? Re-downloads the cloud backup and restarts the service.', 'Database reset submitted'),
+        commandAction('Reset database', ManageCommandEnum.RESTORE, 'Sure to reset database? Re-downloads the cloud backup and restarts the service.', 'Database reset submitted', true),
         commandAction('Rebuild search index', ManageCommandEnum.REBUILD_SEARCH_INDEX, 'Sure to rebuild the search index?', 'Search index rebuilt'),
         commandAction('Restart service', ManageCommandEnum.RESTART, 'Sure to restart the service?', 'Service restart submitted'),
     ],

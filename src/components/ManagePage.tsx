@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react'
-import {Button, Flex, Input, message, Modal, Popconfirm, Table} from 'antd'
+import {Button, Input, message, Modal, Popconfirm, Space, Table} from 'antd'
 import {useNavigate} from 'react-router-dom'
 import {logoutAPI} from '@/api/common.ts'
 import {getValueAPI} from '@/api/manage.ts'
@@ -61,20 +61,26 @@ export default function ManagePage() {
         setSubmitting(false)
     }
 
-    const renderAction = (action: Action) => action.confirm ? (
-        <Popconfirm
-            key={action.label}
-            title={action.confirm}
-            okButtonProps={{variant: 'solid', color: 'danger'}}
-            onConfirm={() => run(action.run, action.success)}
-        >
-            <Button size='small'>{action.label}</Button>
-        </Popconfirm>
-    ) : (
-        <Button key={action.label} size='small' onClick={() => run(action.run, action.success)}>
-            {action.label}
-        </Button>
-    )
+    const renderAction = (action: Action) => {
+        const dangerProps = action.danger ? {variant: 'solid', color: 'danger'} as const : {}
+        if (!action.confirm) {
+            return (
+                <Button key={action.label} size='small' {...dangerProps} onClick={() => run(action.run, action.success)}>
+                    {action.label}
+                </Button>
+            )
+        }
+        return (
+            <Popconfirm
+                key={action.label}
+                title={action.confirm}
+                okButtonProps={dangerProps}
+                onConfirm={() => run(action.run, action.success)}
+            >
+                <Button size='small' {...dangerProps}>{action.label}</Button>
+            </Popconfirm>
+        )
+    }
 
     const changeDialogValue = (value: string) => setDialog((prev) => prev && {...prev, value})
 
@@ -90,12 +96,13 @@ export default function ManagePage() {
             >
                 <Column title='Name' dataIndex='title' key='title' ellipsis={true}/>
                 <Column
-                    title='Actions'
+                    title='Action'
                     key='actions'
+                    align='right'
                     render={(_, row: Section) => (
-                        <Flex justify='flex-start' gap='middle'>
+                        <Space size='small'>
                             {row.actions.map(renderAction)}
-                        </Flex>
+                        </Space>
                     )}
                 />
             </Table>

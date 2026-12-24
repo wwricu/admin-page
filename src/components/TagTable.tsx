@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react'
 import {Button, Form, Input, message, Popconfirm, Space, Table} from 'antd'
+import type {TableProps} from 'antd'
 import {TagVO} from "@/model/response"
 import {TagTypeEnum} from "@/model/enum"
 import {deleteTag, getAllTag, updateTag} from "@/api/tag"
@@ -59,11 +60,10 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
         setEditingKey(undefined)
     }
 
-    const columns = [
+    const columns: TableProps<TagVO>['columns'] = [
         {
             title: 'Name',
             dataIndex: 'name',
-            width: '40%',
             render: (name: string, tag: TagVO) => isEditing(tag) ? (
                 <Form.Item style={{margin: 0}} name='name' rules={[{required: true, message: 'Please Input Name!'}]}>
                     <Input maxLength={32}/>
@@ -73,29 +73,29 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
         {
             title: 'Count',
             dataIndex: 'count',
-            width: '30%',
+            width: 100,
         },
         {
-            width: '30%',
             title: 'Action',
-            dataIndex: 'Action',
+            width: 150,
+            align: 'right',
             render: (_: unknown, tag: TagVO) => {
                 return isEditing(tag) ? (
-                    <Space size='middle'>
+                    <Space size='small'>
                         <Popconfirm title={`Save ${form.getFieldValue('name')}?`} onConfirm={() => save(tag.id)}>
-                            <Button variant='outlined' color='primary' size='small'>
+                            <Button size='small'>
                               Save
                             </Button>
                         </Popconfirm>
                         <Button size='small' onClick={cancel}>Cancel</Button>
                     </Space>
                 ) : (
-                  <Space size='middle'>
+                  <Space size='small'>
                       <Button size='small' disabled={editingKey !== undefined} onClick={() => edit(tag)}>
                           Edit
                       </Button>
                       <Popconfirm title={`Delete ${tag.name}?`} disabled={editingKey !== undefined} onConfirm={() => remove(tag)}>
-                          <Button variant={editingKey !== undefined ? 'outlined' : 'solid'} size='small' color='danger'>
+                          <Button variant='solid' size='small' color='danger' disabled={editingKey !== undefined}>
                               Delete
                           </Button>
                       </Popconfirm>
@@ -110,15 +110,13 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
             {contextHolder}
             <Form form={form} component={false}>
                 <Table<TagVO>
-                    size={'small'}
+                    size='small'
                     scroll={{ x: true }}
                     loading={loading}
                     rowKey={(tagVO: TagVO) => tagVO.id}
-                    bordered
                     dataSource={data}
                     columns={columns}
-                    rowClassName="editable-row"
-                    pagination={{ onChange: cancel, simple: true}}
+                    pagination={{ onChange: cancel, showSizeChanger: true}}
                 />
             </Form>
         </>

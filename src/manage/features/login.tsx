@@ -43,10 +43,14 @@ const sessionsAction = (ui: Ui): Action => ({
                         {title: 'Expiry', dataIndex: 'trust', width: 90, render: (trust: boolean) => (trust ? '1 year' : '7 days')},
                         {title: 'Last active', dataIndex: 'last_active', width: 150, render: (v: string) => v.slice(0, 16).replace('T', ' ')},
                         {
-                            title: '', width: 80,
+                            title: 'Action', width: 100, align: 'right',
                             render: (_, s) => (
-                                <Popconfirm title='Log out this session?' onConfirm={() => logout(s.id)}>
-                                    <Button size='small' danger>Logout</Button>
+                                <Popconfirm
+                                    title='Log out this session?'
+                                    okButtonProps={{variant: 'solid', color: 'danger'}}
+                                    onConfirm={() => logout(s.id)}
+                                >
+                                    <Button size='small' variant='solid' color='danger'>Logout</Button>
                                 </Popconfirm>
                             ),
                         },
@@ -84,6 +88,7 @@ const totpActions = (ui: Ui, enforced: boolean | null, reload: () => Promise<voi
         label: 'Disable TOTP',
         confirm: 'Sure to disable TOTP protection?',
         success: 'success',
+        danger: true,
         run: async () => {
             await runCommandAPI(ManageCommandEnum.DISABLE_TOTP)
             await reload()
@@ -117,6 +122,7 @@ export const login = (ui: Ui, {enforced, reload}: {enforced: boolean | null; rel
             label: 'Reset all to default',
             confirm: 'Sure to reset username and password to default?',
             success: 'success',
+            danger: true,
             run: () => write(ui, ManageCommandEnum.RESET_LOGIN),
         },
         ...totpActions(ui, enforced, reload),

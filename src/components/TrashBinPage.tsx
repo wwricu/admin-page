@@ -27,6 +27,7 @@ const TrashBinPage: React.FC = () => {
             {messageContextHolder}
             <Table
                 <TrashBinVO>
+                size='small'
                 scroll={{ x: true }}
                 loading={loading}
                 dataSource={trashBinVOList}
@@ -80,9 +81,10 @@ const TrashBinPage: React.FC = () => {
                     <TrashBinVO>
                     title='Action'
                     key='action'
-                    width={160}
+                    width={150}
+                    align='right'
                     render={(_, trashBinVO: TrashBinVO) => (
-                        <Space size='middle'>
+                        <Space size='small'>
                             <Popconfirm
                                 title={`Recover ${trashBinVO.type} "${trashBinVO.name}"?`}
                                 onConfirm={() => {
@@ -97,9 +99,7 @@ const TrashBinPage: React.FC = () => {
                                 }}
                             >
                                 <Button
-                                    variant='outlined'
                                     size='small'
-                                    color='primary'
                                     disabled={trashBinVO.type === EntityTypeEnum.POST_IMAGE}>
                                     Recover
                                 </Button>

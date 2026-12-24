@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Popover, QRCode, Table, Tag, theme, Tooltip, Typography} from 'antd'
+import {Button, Flex, message, Popconfirm, Popover, QRCode, Space, Table, Tag, theme, Tooltip, Typography} from 'antd'
 import {LockOutlined, SafetyOutlined, CopyOutlined, CheckOutlined} from '@ant-design/icons'
 import {PageVO, ShareInfoVO} from "@/model/response.ts"
 import {shareDeleteAPI, shareDownloadAPI, shareListAPI, shareReadAPI} from "@/api/share.ts"
@@ -275,10 +275,10 @@ const SharePage: React.FC = () => {
                     <ShareInfoVO>
                     title='Action'
                     key='action'
-                    width={190}
+                    width={150}
                     align='right'
                     render={(_, share: ShareInfoVO) => (
-                        <Flex gap='small' justify='flex-end'>
+                        <Space size='small'>
                             {!share.encrypted && !isExpired(share.expire_time)
                                 ? <Popover
                                     trigger='click'
@@ -307,7 +307,7 @@ const SharePage: React.FC = () => {
                                     Delete
                                 </Button>
                             </Popconfirm>
-                        </Flex>
+                        </Space>
                     )}
                 />
             </Table>

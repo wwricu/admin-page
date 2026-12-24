@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react'
-import {Button, Flex, message, Popconfirm, Table, Tag, Tooltip} from 'antd'
+import {Button, message, Popconfirm, Space, Table, Tag, Tooltip} from 'antd'
 import type {TableProps} from 'antd'
 import {deletePostAPI, getAllPost, updatePostStatusDetailAPI} from '@/api/post'
 import {getAllTag} from '@/api/tag'
@@ -154,10 +154,11 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                     <PostPreviewVO>
                     title='Action'
                     key='action'
-                    width={180}
+                    width={200}
+                    align='right'
                     render={(_, postDetailVO: PostPreviewVO) => (
-                        <Flex justify='space-evenly' gap={'small'}>
-                            <Button size={'small'} onClick={() => navigate(`/edit/${postDetailVO.id}`)}>
+                        <Space size='small'>
+                            <Button size='small' onClick={() => navigate(`/edit/${postDetailVO.id}`)}>
                                 Edit
                             </Button>
                             <Popconfirm
@@ -172,7 +173,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                                     }).catch(() => {})
                                 }}
                             >
-                                <Button size={'small'}>
+                                <Button size='small'>
                                     {postDetailVO.status === PostStatusEnum.PUBLISHED ? 'Revoke' : 'Publish'}
                                 </Button>
                             </Popconfirm>
@@ -190,7 +191,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                                     <Button variant='solid' color='danger' size='small'>Delete</Button>
                                 </Popconfirm>
                             }
-                        </Flex>
+                        </Space>
                     )}
                 />
             </Table>
