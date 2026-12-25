@@ -13,7 +13,7 @@ export const updateTag = (tag: TagRO) => {
 }
 
 export const getAllTag = (tagTypeEnum: TagTypeEnum) => {
-    return http.post<TagVO[]>('/tag/all', {type: tagTypeEnum})
+    return http.get<TagVO[]>(`/tag/all/${tagTypeEnum}`)
 }
 
 export const deleteTag = (tagId: number) => {
