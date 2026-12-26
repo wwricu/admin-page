@@ -65,12 +65,10 @@ const send = async <T>(url: string, init: RequestInit, expectBody: boolean): Pro
         const errorMsg = detail || `Request failed (${response.status})`
         const onLogin = window.location.pathname.startsWith('/login')
 
-        if (response.status === 401 && !detail) {
-            if (!onLogin) {
-                message.error({content: 'Session expired, please log in again', key: 'session-expired'}).then()
-                const {router} = await import('@/App')
-                await router.navigate('/login', {replace: true})
-            }
+        if (response.status === 401 && !onLogin) {
+            message.error({content: 'Session expired, please log in again', key: 'session-expired'}).then()
+            const {router} = await import('@/App')
+            await router.navigate('/login', {replace: true})
         } else {
             message.error(errorMsg).then()
         }
