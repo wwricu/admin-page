@@ -94,11 +94,10 @@ export default function ManagePage() {
                 dataSource={sections}
                 pagination={false}
             >
-                <Column title='Name' dataIndex='title' key='title' ellipsis={true}/>
+                <Column title='Name' dataIndex='title' key='title' width={200} ellipsis={true}/>
                 <Column
                     title='Action'
                     key='actions'
-                    align='right'
                     render={(_, row: Section) => (
                         <Space size='small'>
                             {row.actions.map(renderAction)}

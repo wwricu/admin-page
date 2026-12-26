@@ -43,7 +43,7 @@ const sessionsAction = (ui: Ui): Action => ({
                         {title: 'Expiry', dataIndex: 'trust', width: 90, render: (trust: boolean) => (trust ? '1 year' : '7 days')},
                         {title: 'Last active', dataIndex: 'last_active', width: 150, render: (v: string) => v.slice(0, 16).replace('T', ' ')},
                         {
-                            title: 'Action', width: 100, align: 'right',
+                            title: 'Action', width: 100,
                             render: (_, s) => (
                                 <Popconfirm
                                     title='Log out this session?'

@@ -81,8 +81,7 @@ const TrashBinPage: React.FC = () => {
                     <TrashBinVO>
                     title='Action'
                     key='action'
-                    width={150}
-                    align='right'
+                    width={160}
                     render={(_, trashBinVO: TrashBinVO) => (
                         <Space size='small'>
                             <Popconfirm

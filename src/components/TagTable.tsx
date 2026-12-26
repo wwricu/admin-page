@@ -78,7 +78,6 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
         {
             title: 'Action',
             width: 150,
-            align: 'right',
             render: (_: unknown, tag: TagVO) => {
                 return isEditing(tag) ? (
                     <Space size='small'>

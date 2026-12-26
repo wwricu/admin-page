@@ -3,7 +3,6 @@ import {getPostDetailAPI, updatePostDetailAPI} from '@/api/post.ts'
 import {PostDetailVO, TagVO} from '@/model/response.ts'
 import {
     Alert,
-    App as AntdApp,
     Button,
     Flex,
     Image,
@@ -21,7 +20,7 @@ import {PostUpdateRO} from '@/model/request.ts'
 import {PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 import {DownOutlined, LoadingOutlined, PlusOutlined, UpOutlined} from "@ant-design/icons"
 import ImgCrop from "antd-img-crop"
-import {useBlocker, useNavigate, useParams} from "react-router-dom"
+import {useNavigate, useParams} from "react-router-dom"
 import {beforeUpload} from '@/common.ts'
 import {PostEditor as CKEditor} from './CKEditor'
 
@@ -62,14 +61,8 @@ const draftFrom = (post: PostDetailVO): Draft => ({
 const tagKey = (tags: TagItem[]) =>
     tags.map((tag) => tag.value).sort((a, b) => a - b).join(',')
 
-const sameDraft = (a: Draft, b: Draft) =>
-    a.title === b.title &&
-    a.preview === b.preview &&
-    a.content === b.content &&
-    a.status === b.status &&
-    a.category?.value === b.category?.value &&
-    tagKey(a.tags) === tagKey(b.tags) &&
-    a.coverId === b.coverId
+const serialize = (d: Draft) =>
+    JSON.stringify([d.title, d.preview, d.content, d.status, d.category?.value, tagKey(d.tags), d.coverId])
 
 const draftKey = (postId: number) => `draft:${postId}`
 
@@ -104,16 +97,15 @@ export default function EditorPage() {
     const [loaded, setLoaded] = useState(false)
     const [loadFailed, setLoadFailed] = useState(false)
     const [restorable, setRestorable] = useState<(StoredDraft & { remoteTime: number }) | null>(null)
-    const [loadedDraft, setLoadedDraft] = useState<Draft | null>(null)
+    const [loadedKey, setLoadedKey] = useState('')
     const loadRef = useRef(0)
-    const { modal } = AntdApp.useApp()
     const { id } = useParams()
     const navigate = useNavigate()
     const postId = Number(id)
 
     const update = (patch: Partial<Draft>) => setDraft((prev) => ({...prev, ...patch}))
 
-    const isDirty = loaded && loadedDraft !== null && !sameDraft(loadedDraft, draft)
+    const isDirty = loaded && loadedKey !== serialize(draft)
 
     const onChange: UploadProps['onChange'] = (info) => {
         if (info.file.status === 'uploading') {
@@ -145,7 +137,7 @@ export default function EditorPage() {
         } catch {
             return // already toasted in the http layer
         }
-        setLoadedDraft(draft)
+        setLoadedKey(serialize(draft))
         clearDraft(postId)
         setRestorable(null)
         messageApi.info('success').then()
@@ -177,13 +169,14 @@ export default function EditorPage() {
         }
 
         const next = draftFrom(postDetailVO)
-        setLoadedDraft(next)
+        const nextKey = serialize(next)
+        setLoadedKey(nextKey)
         setDraft(next)
         setLoaded(true)
         document.title = `Admin - ${next.title} - wwr.icu`
 
         const stored = readDraft(postId)
-        setRestorable(stored !== null && !sameDraft(stored.draft, next)
+        setRestorable(stored !== null && serialize(stored.draft) !== nextKey
             ? {...stored, remoteTime: new Date(`${postDetailVO.update_time}Z`).getTime()}
             : null)
     }
@@ -193,30 +186,6 @@ export default function EditorPage() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [postId])
 
-    const blocker = useBlocker(({currentLocation, nextLocation}) =>
-        isDirty && currentLocation.pathname !== nextLocation.pathname)
-
-    const promptedBlocker = useRef<typeof blocker | null>(null)
-
-    useEffect(() => {
-        if (blocker.state !== 'blocked' || promptedBlocker.current === blocker) {
-            return
-        }
-        promptedBlocker.current = blocker
-        modal.confirm({
-            title: 'Discard unsaved changes?',
-            content: 'This post has edits that have not been saved.',
-            okText: 'Discard',
-            okButtonProps: {danger: true},
-            cancelText: 'Keep editing',
-            onOk: () => {
-                clearDraft(postId)
-                blocker.proceed()
-            },
-            onCancel: () => blocker.reset(),
-        })
-    }, [blocker, modal, postId])
-
     useEffect(() => {
         if (!isDirty) {
             if (loaded && restorable === null) {
@@ -225,43 +194,40 @@ export default function EditorPage() {
             return
         }
         const flush = () => {
+            if (restorable !== null) {
+                return
+            }
             try {
                 localStorage.setItem(draftKey(postId), JSON.stringify({draft, time: Date.now()}))
             } catch {
-                // storage full: the leave confirmation stays the only guard
+                // ignore storage unavailable
             }
         }
         const timer = setTimeout(flush, 1000)
-        const warn = (event: BeforeUnloadEvent) => {
-            flush()
-            event.preventDefault()
-        }
-        window.addEventListener('beforeunload', warn)
+        window.addEventListener('beforeunload', flush)
         return () => {
             clearTimeout(timer)
-            window.removeEventListener('beforeunload', warn)
+            window.removeEventListener('beforeunload', flush)
         }
     }, [draft, isDirty, loaded, postId, restorable])
 
     const moreOptionPanel = (
         <Flex vertical gap='small' style={{ paddingTop: 16, paddingBottom: 16, ...(hidePublishOption ? {display: 'none'} : {}) }}>
             <Select<TagItem>
-                showSearch
+                showSearch={{ optionFilterProp: 'label' }}
                 allowClear
                 labelInValue
                 placeholder='No Category'
-                optionFilterProp='label'
                 value={draft.category}
                 options={allCategories}
                 onChange={(value) => {update({category: value})}}
             />
             <Select<TagItem[]>
-                showSearch
+                showSearch={{ optionFilterProp: 'label' }}
                 labelInValue
                 allowClear
                 mode='multiple'
                 placeholder='No Tag'
-                optionFilterProp='label'
                 value={draft.tags}
                 onChange={(values) => {update({tags: values})}}
                 options={allTags}
@@ -318,7 +284,7 @@ export default function EditorPage() {
                     <Alert
                         type='error'
                         showIcon
-                        message='Failed to load this post'
+                        title='Failed to load this post'
                         description='Nothing has been changed. Retry, or pick another post.'
                         action={<Button size='small' onClick={load}>Retry</Button>}
                     />
@@ -328,7 +294,7 @@ export default function EditorPage() {
                     <Alert
                         type='warning'
                         showIcon
-                        message='Unsaved local draft found'
+                        title='Unsaved local draft found'
                         description={`Local draft saved at ${new Date(restorable.time).toLocaleString()}, remote version updated at ${new Date(restorable.remoteTime).toLocaleString()}.`}
                         action={
                             <Flex gap='small'>
@@ -354,7 +320,7 @@ export default function EditorPage() {
                                     style={{ flex: '1 1 0' }}
                                     variant='solid'
                                     color={draft.status === PostStatusEnum.DRAFT ? 'primary' : 'danger'}
-                                    onClick={save} disabled={loading}
+                                    onClick={save} disabled={loading || restorable !== null}
                                 >
                                     Save {draft.status} post
                                 </Button>

@@ -154,8 +154,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                     <PostPreviewVO>
                     title='Action'
                     key='action'
-                    width={200}
-                    align='right'
+                    width={220}
                     render={(_, postDetailVO: PostPreviewVO) => (
                         <Space size='small'>
                             <Button size='small' onClick={() => navigate(`/edit/${postDetailVO.id}`)}>

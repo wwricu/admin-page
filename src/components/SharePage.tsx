@@ -276,7 +276,6 @@ const SharePage: React.FC = () => {
                     title='Action'
                     key='action'
                     width={150}
-                    align='right'
                     render={(_, share: ShareInfoVO) => (
                         <Space size='small'>
                             {!share.encrypted && !isExpired(share.expire_time)
