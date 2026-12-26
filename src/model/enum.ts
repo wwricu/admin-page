@@ -22,7 +22,6 @@ export enum ManageCommandEnum {
     SET_SITE_TAGLINE = 'set_site_tagline',
     SET_USERNAME = 'set_username',
     SET_PASSWORD = 'set_password',
-    RESET_LOGIN = 'reset_login',
     LOGOUT = 'logout',
     ENROLL_TOTP = 'enroll_totp',
     CONFIRM_TOTP = 'confirm_totp',

@@ -17,9 +17,6 @@ const shortUA = (ua: string) => {
     return `${os} ${BROWSER_NAMES[browser[1]] ?? browser[1]} ${browser[2]}`.trim()
 }
 
-/** Resetting reverts to the configured defaults, so the current credentials must be retyped */
-const write = (ui: Ui, command: ManageCommandEnum, value = '') => runCommandAPI(command, value).then(ui.relogin)
-
 const sessionsAction = (ui: Ui): Action => ({
     label: 'Active sessions',
     run: async () => ui.dialog({
@@ -118,13 +115,6 @@ export const login = (ui: Ui, {enforced, reload}: {enforced: boolean | null; rel
     actions: [
         sessionsAction(ui),
         ...credentialActions(ui),
-        {
-            label: 'Reset all to default',
-            confirm: 'Sure to reset username and password to default?',
-            success: 'success',
-            danger: true,
-            run: () => write(ui, ManageCommandEnum.RESET_LOGIN),
-        },
         ...totpActions(ui, enforced, reload),
     ],
 })

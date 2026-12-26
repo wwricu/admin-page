@@ -1,7 +1,5 @@
 import {useEffect, useState} from 'react'
 import {Button, Input, message, Modal, Popconfirm, Space, Table} from 'antd'
-import {useNavigate} from 'react-router-dom'
-import {logoutAPI} from '@/api/common.ts'
 import {getValueAPI} from '@/api/manage.ts'
 import {ConfigKeyEnum} from '@/model/enum.ts'
 import type {Action, Dialog, Section, Ui} from '@/manage/ui.ts'
@@ -16,7 +14,6 @@ export default function ManagePage() {
     const [dialog, setDialog] = useState<Dialog | null>(null)
     const [submitting, setSubmitting] = useState(false)
     const [totpEnforce, setTotpEnforce] = useState<boolean | null>(null)
-    const navigate = useNavigate()
 
     const loadTotpEnforce = () => getValueAPI(ConfigKeyEnum.TOTP_ENFORCE)
         .then((value) => setTotpEnforce(value !== null))
@@ -30,7 +27,6 @@ export default function ManagePage() {
     const ui: Ui = {
         notify: (content) => messageApi.success(content).then(),
         dialog: setDialog,
-        relogin: () => logoutAPI().then(() => navigate('/login')).catch(() => {}),
     }
 
     const sections: Section[] = [site(ui), login(ui, {enforced: totpEnforce, reload: loadTotpEnforce}), system()]
