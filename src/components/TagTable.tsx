@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import {useEffect, useState} from 'react'
 import {Button, Form, Input, message, Popconfirm, Space, Table} from 'antd'
 import type {TableProps} from 'antd'
 import {TagVO} from "@/model/response"
@@ -8,6 +8,7 @@ import {useRefresh} from "@/common.ts"
 
 export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
     const [form] = Form.useForm()
+    const nameValue = Form.useWatch((values: { name?: string }) => values.name, form)
     const [data, setData] = useState<TagVO[]>([])
     const [editingKey, setEditingKey] = useState<number | undefined>()
     const [loading, setLoading] = useState(false)
@@ -18,44 +19,34 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
     useEffect(() => {
         document.title = `Admin - ${tagType === TagTypeEnum.POST_CAT ? 'Post Categories' : 'Post Tags'} - wwr.icu`
         setLoading(true)
-        getAllTag(tagType).then((tagList: TagVO[]) => {
-            setData(tagList)
-        }).catch(() => {}).finally(() => setLoading(false))
+        getAllTag(tagType).then(setData).catch(() => {}).finally(() => setLoading(false))
         setEditingKey(undefined)
     }, [tagType, refresh])
 
-    const edit = (tag: Partial<TagVO> & { id: React.Key }) => {
-        form.setFieldsValue({ name: '', ...tag })
+    const edit = (tag: TagVO) => {
+        form.setFieldsValue({ name: tag.name })
         setEditingKey(tag.id)
     }
 
-    const cancel = () => {
-        setEditingKey(undefined)
-    }
+    const cancel = () => setEditingKey(undefined)
 
     const remove = (tag: TagVO) => {
         deleteTag(tag.id).then(() => {
-            const newData = [...data]
-            const index = newData.findIndex((item) => tag.id === item.id)
-            newData.splice(index, 1)
-            setData(newData)
+            setData((prev) => prev.filter((item) => item.id !== tag.id))
             messageApi.success("success").then()
         }).catch(() => {})
     }
 
     const save = async (tagId: number) => {
-        const row = await form.validateFields().catch(() => undefined)
-        const index = data.findIndex((item) => tagId === item.id)
-        if (!row || index < 0) {
+        const name = (await form.validateFields().catch(() => undefined))?.name
+        if (!name) {
             return
         }
-        const tagVO = await updateTag({...data[index], ...row}).catch(() => undefined)
+        const tagVO = await updateTag({id: tagId, name}).catch(() => undefined)
         if (!tagVO) {
             return
         }
-        const newData = [...data]
-        newData.splice(index, 1, tagVO)
-        setData(newData)
+        setData((prev) => prev.map((item) => item.id === tagId ? tagVO : item))
         messageApi.success("success").then()
         setEditingKey(undefined)
     }
@@ -65,7 +56,7 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
             title: 'Name',
             dataIndex: 'name',
             render: (name: string, tag: TagVO) => isEditing(tag) ? (
-                <Form.Item style={{margin: 0}} name='name' rules={[{required: true, message: 'Please Input Name!'}]}>
+                <Form.Item style={{margin: 0}} name='name' rules={[{required: true, whitespace: true, message: 'Please Input Name!'}]}>
                     <Input maxLength={32}/>
                 </Form.Item>
             ) : name,
@@ -81,7 +72,7 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
             render: (_: unknown, tag: TagVO) => {
                 return isEditing(tag) ? (
                     <Space size='small'>
-                        <Popconfirm title={`Save ${form.getFieldValue('name')}?`} onConfirm={() => save(tag.id)}>
+                        <Popconfirm title={`Save ${nameValue ?? tag.name}?`} onConfirm={() => save(tag.id)}>
                             <Button size='small'>
                               Save
                             </Button>
