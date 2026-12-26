@@ -104,7 +104,7 @@ export default function EditorPage() {
     const [loaded, setLoaded] = useState(false)
     const [loadFailed, setLoadFailed] = useState(false)
     const [restorable, setRestorable] = useState<(StoredDraft & { remoteTime: number }) | null>(null)
-    const loadedDraft = useRef<Draft | null>(null)
+    const [loadedDraft, setLoadedDraft] = useState<Draft | null>(null)
     const loadRef = useRef(0)
     const { modal } = AntdApp.useApp()
     const { id } = useParams()
@@ -113,7 +113,7 @@ export default function EditorPage() {
 
     const update = (patch: Partial<Draft>) => setDraft((prev) => ({...prev, ...patch}))
 
-    const isDirty = loaded && loadedDraft.current !== null && !sameDraft(loadedDraft.current, draft)
+    const isDirty = loaded && loadedDraft !== null && !sameDraft(loadedDraft, draft)
 
     const onChange: UploadProps['onChange'] = (info) => {
         if (info.file.status === 'uploading') {
@@ -145,7 +145,7 @@ export default function EditorPage() {
         } catch {
             return // already toasted in the http layer
         }
-        loadedDraft.current = draft
+        setLoadedDraft(draft)
         clearDraft(postId)
         setRestorable(null)
         messageApi.info('success').then()
@@ -177,7 +177,7 @@ export default function EditorPage() {
         }
 
         const next = draftFrom(postDetailVO)
-        loadedDraft.current = next
+        setLoadedDraft(next)
         setDraft(next)
         setLoaded(true)
         document.title = `Admin - ${next.title} - wwr.icu`
@@ -196,10 +196,13 @@ export default function EditorPage() {
     const blocker = useBlocker(({currentLocation, nextLocation}) =>
         isDirty && currentLocation.pathname !== nextLocation.pathname)
 
+    const promptedBlocker = useRef<typeof blocker | null>(null)
+
     useEffect(() => {
-        if (blocker.state !== 'blocked') {
+        if (blocker.state !== 'blocked' || promptedBlocker.current === blocker) {
             return
         }
+        promptedBlocker.current = blocker
         modal.confirm({
             title: 'Discard unsaved changes?',
             content: 'This post has edits that have not been saved.',

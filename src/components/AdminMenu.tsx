@@ -100,7 +100,7 @@ const AdminMenu: React.FC = () => {
             />
             <Flex vertical justify='flex-end'>
                 <Divider/>
-                <Button style={{marginLeft: 16, marginRight: 16, marginBottom: 20}} onClick={() => logoutAPI().catch(() => {}).then(() => navigate('/login'))}>Logout</Button>
+                <Button style={{marginLeft: 16, marginRight: 16, marginBottom: 20}} onClick={() => logoutAPI().then(() => navigate('/login')).catch(() => {})}>Logout</Button>
             </Flex>
             <Modal
                 title={creatingName === 'category' ? 'New Category' : 'New Tag'}

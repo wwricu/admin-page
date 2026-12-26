@@ -30,7 +30,7 @@ export default function ManagePage() {
     const ui: Ui = {
         notify: (content) => messageApi.success(content).then(),
         dialog: setDialog,
-        relogin: () => logoutAPI().catch(() => {}).then(() => navigate('/login')),
+        relogin: () => logoutAPI().then(() => navigate('/login')).catch(() => {}),
     }
 
     const sections: Section[] = [site(ui), login(ui, {enforced: totpEnforce, reload: loadTotpEnforce}), system()]

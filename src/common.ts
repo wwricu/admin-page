@@ -61,12 +61,18 @@ const send = async <T>(url: string, init: RequestInit, expectBody: boolean): Pro
     const data = await readBody(response)
 
     if (!response.ok) {
-        const errorMsg = detailText((data as { detail?: unknown } | undefined)?.detail) || `Request failed (${response.status})`
-        message.error(errorMsg).then()
+        const detail = detailText((data as { detail?: unknown } | undefined)?.detail)
+        const errorMsg = detail || `Request failed (${response.status})`
+        const onLogin = window.location.pathname.startsWith('/login')
 
-        if (response.status === 401 && !window.location.pathname.startsWith('/login')) {
-            const {router} = await import('@/App')
-            await router.navigate('/login')
+        if (response.status === 401 && !detail) {
+            if (!onLogin) {
+                message.error({content: 'Session expired, please log in again', key: 'session-expired'}).then()
+                const {router} = await import('@/App')
+                await router.navigate('/login', {replace: true})
+            }
+        } else {
+            message.error(errorMsg).then()
         }
 
         throw new HttpError(errorMsg, response.status)
