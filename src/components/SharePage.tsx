@@ -154,13 +154,13 @@ const SharePage: React.FC = () => {
 
     const updateSharePage = (pageIndex: number = 1, pageSize: number = 10) => {
         const req = ++reqRef.current
-        setPageIndex(pageIndex)
-        setPageSize(pageSize)
         setLoading(true)
         shareListAPI(pageIndex, pageSize).then((res: PageVO<ShareInfoVO>) => {
             if (req !== reqRef.current) return
             setShareList(res.data)
             setCount(res.count)
+            setPageIndex(pageIndex)
+            setPageSize(pageSize)
         }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
     }
 

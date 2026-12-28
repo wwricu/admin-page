@@ -26,7 +26,7 @@ const sessionsAction = (ui: Ui): Action => ({
         body: (value, onChange) => {
             const sessions = JSON.parse(value) as SessionVO[]
             const logout = (id: string) => runCommandAPI(ManageCommandEnum.LOGOUT, id)
-                .then(() => onChange(JSON.stringify(sessions.filter((s) => s.id !== id))))
+                .then(() => onChange((prev) => JSON.stringify((JSON.parse(prev) as SessionVO[]).filter((s) => s.id !== id))))
                 .then(() => ui.notify('Session logged out'))
                 .catch(() => {})
             return (

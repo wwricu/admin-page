@@ -104,6 +104,8 @@ export default function EditorPage() {
     const postId = Number(id)
 
     const update = (patch: Partial<Draft>) => setDraft((prev) => ({...prev, ...patch}))
+    const draftRef = useRef(draft)
+    draftRef.current = draft
 
     const isDirty = loaded && loadedKey !== serialize(draft)
 
@@ -137,9 +139,11 @@ export default function EditorPage() {
         } catch {
             return // already toasted in the http layer
         }
-        setLoadedKey(serialize(draft))
-        clearDraft(postId)
-        setRestorable(null)
+        if (serialize(draftRef.current) === serialize(draft)) {
+            setLoadedKey(serialize(draft))
+            clearDraft(postId)
+            setRestorable(null)
+        }
         messageApi.info('success').then()
     }
 

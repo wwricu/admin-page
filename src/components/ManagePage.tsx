@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Button, Input, message, Modal, Popconfirm, Space, Table} from 'antd'
 import {getValueAPI} from '@/api/manage.ts'
 import {ConfigKeyEnum} from '@/model/enum.ts'
@@ -14,6 +14,7 @@ export default function ManagePage() {
     const [dialog, setDialog] = useState<Dialog | null>(null)
     const [submitting, setSubmitting] = useState(false)
     const [totpEnforce, setTotpEnforce] = useState<boolean | null>(null)
+    const runningRef = useRef(false)
 
     const loadTotpEnforce = () => getValueAPI(ConfigKeyEnum.TOTP_ENFORCE)
         .then((value) => setTotpEnforce(value !== null))
@@ -32,10 +33,14 @@ export default function ManagePage() {
     const sections: Section[] = [site(ui), login(ui, {enforced: totpEnforce, reload: loadTotpEnforce}), system()]
 
     const run = async (task: () => Promise<void> | void, success?: string): Promise<boolean> => {
+        if (runningRef.current) return false
+        runningRef.current = true
         try {
             await task()
         } catch {
             return false
+        } finally {
+            runningRef.current = false
         }
         if (success) {
             ui.notify(success)
@@ -78,7 +83,8 @@ export default function ManagePage() {
         )
     }
 
-    const changeDialogValue = (value: string) => setDialog((prev) => prev && {...prev, value})
+    const changeDialogValue = (value: string | ((prev: string) => string)) =>
+        setDialog((prev) => prev && {...prev, value: typeof value === 'function' ? value(prev.value) : value})
 
     return (
         <>

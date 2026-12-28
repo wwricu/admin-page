@@ -29,8 +29,6 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
         tagFilter: string[] = tagList
     ) => {
         const req = ++reqRef.current
-        setPageIndex(pageIndex)
-        setPageSize(pageSize)
         setLoading(true)
         getAllPost({
             page_index: pageIndex,
@@ -42,6 +40,10 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
             if (req !== reqRef.current) return
             setList(res.data)
             setCount(res.count)
+            setPageIndex(pageIndex)
+            setPageSize(pageSize)
+            setCategory(categoryFilter)
+            setTagList(tagFilter)
         }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
     }
 
@@ -49,8 +51,6 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
         const nextCategory = (filters.category?.[0] as string | undefined) ?? null
         const nextTagList = (filters.tag_list ?? []) as string[]
         const filterChanged = nextCategory !== category || nextTagList.join() !== tagList.join()
-        setCategory(nextCategory)
-        setTagList(nextTagList)
         updatePostPage(
             filterChanged ? 1 : pagination.current ?? 1,
             pagination.pageSize ?? pageSize,

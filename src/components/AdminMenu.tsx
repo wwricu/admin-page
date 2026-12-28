@@ -1,4 +1,4 @@
-import React, {ChangeEvent, useState} from 'react'
+import React, {ChangeEvent, useRef, useState} from 'react'
 import {
     BookOutlined,
     BorderlessTableOutlined, EditOutlined,
@@ -21,6 +21,7 @@ const AdminMenu: React.FC = () => {
     const location = useLocation()
     const [creatingName, setCreatingName] = useState<'category' | 'tag' | null>(null)
     const [inputValue, setInputValue] = useState<string>('')
+    const createRef = useRef(0)
     const { modal } = AntdApp.useApp()
     const refresh = useRefresh()
     const activeKey = location.pathname.split('/').filter(Boolean)[0] || ''
@@ -106,13 +107,15 @@ const AdminMenu: React.FC = () => {
                 title={creatingName === 'category' ? 'New Category' : 'New Tag'}
                 closable={false}
                 open={creatingName !== null}
-                onCancel={() => setCreatingName(null)}
+                onCancel={() => { createRef.current++; setCreatingName(null) }}
                 onOk={() => {
                     if (!inputValue) {
                         message.error('Please enter name', 1).then()
                         return
                     }
+                    const req = ++createRef.current
                     newTag({ name: inputValue, type: creatingName === 'category' ? TagTypeEnum.POST_CAT : TagTypeEnum.POST_TAG }).then(() => {
+                        if (req !== createRef.current) return
                         setInputValue('')
                         message.success('success', 2).then()
                         navigate(`/${creatingName}`)
