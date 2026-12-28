@@ -11,6 +11,7 @@ export default function LoginPage() {
     const location = useLocation()
     const [loginForm] = Form.useForm()
     const [loginPhase, setLoginPhase] = useState<'account' | 'totp'>('account')
+    const [submitting, setSubmitting] = useState(false)
     const {token} = theme.useToken()
 
     useEffect(() => {
@@ -52,21 +53,28 @@ export default function LoginPage() {
                 <Form
                     style={{width: '100%'}}
                     form={loginForm}
+                    disabled={submitting}
                     onValuesChange={(changedValues, allValues) => {
                         if (changedValues.totp !== undefined && allValues.totp?.length === 6) {
                             loginForm.submit()
                         }
                     }}
-                    onFinish={(record: LoginRO) =>
-                        loginAPI(record).then((loginStatus) => {
+                    onFinish={async (record: LoginRO) => {
+                        setSubmitting(true)
+                        try {
+                            const loginStatus = await loginAPI(record)
                             if (loginStatus === 'need_totp') {
                                 loginForm.setFieldsValue({totp: ''})
                                 setLoginPhase('totp')
                                 return
                             }
                             navigate('/')
-                        }).catch(() => loginForm.setFieldsValue({totp: ''}))
-                    }
+                        } catch {
+                            loginForm.setFieldsValue({totp: ''})
+                        } finally {
+                            setSubmitting(false)
+                        }
+                    }}
                 >
                     <Flex justify='center' align='center' gap='middle' style={{height: 72, width: '100%', marginBottom: 8}}>
                         <img
@@ -106,7 +114,7 @@ export default function LoginPage() {
                             </Checkbox>
                         </Form.Item>
                         <Form.Item style={{marginBottom: 0}}>
-                            <Button block size='large' type="primary" htmlType="submit">Login</Button>
+                            <Button block size='large' type="primary" htmlType="submit" loading={submitting}>Login</Button>
                         </Form.Item>
                     </div>
                     {/* natural height: the outer Flex centers the card symmetrically, so switching phases does not shift it lower */}
