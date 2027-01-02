@@ -5,6 +5,21 @@ export const RefreshContext = createContext<{ key: boolean, triggerRefresh: () =
 
 export const SHARE_ORIGIN = import.meta.env.VITE_SHARE_ORIGIN ?? ''
 
+export const DRAFT_PREFIX = 'draft:'
+
+export const clearDrafts = () => {
+    try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i)
+            if (key?.startsWith(DRAFT_PREFIX)) {
+                localStorage.removeItem(key)
+            }
+        }
+    } catch {
+        // ignore storage unavailable
+    }
+}
+
 export const useRefresh = () => {
     // Get context in element wrapped by RefreshProvider who give context
     const context = useContext(RefreshContext)
@@ -66,6 +81,7 @@ const send = async <T>(url: string, init: RequestInit, expectBody: boolean): Pro
         const onLogin = window.location.pathname.startsWith('/login')
 
         if (response.status === 401 && !onLogin) {
+            clearDrafts()
             message.error({content: 'Session expired, please log in again', key: 'session-expired'}).then()
             const {router} = await import('@/App')
             await router.navigate('/login', {replace: true})

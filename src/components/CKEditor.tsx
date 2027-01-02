@@ -13,7 +13,7 @@ import {
     Emoji, Mention, Link, AutoLink, SpecialCharactersEssentials, SpecialCharacters,
     FindAndReplace, Fullscreen,
 
-    ClassicEditor, Essentials, GeneralHtmlSupport, Paragraph,
+    ClassicEditor, Essentials, Paragraph,
 } from 'ckeditor5'
 
 import 'ckeditor5/ckeditor5.css'
@@ -100,7 +100,7 @@ export const PostEditor = ({content, setContent, postId}: EditorProps) => {
                     Emoji, Mention, Link, AutoLink, SpecialCharactersEssentials, SpecialCharacters,
                     FindAndReplace, Fullscreen,
 
-                    Essentials, GeneralHtmlSupport, Paragraph,
+                    Essentials, Paragraph,
                 ],
                 toolbar: {
                     items: [

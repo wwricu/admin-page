@@ -6,7 +6,7 @@ import {
 
     Emoji, Mention, Link, AutoLink, SpecialCharactersEssentials, SpecialCharacters,
 
-    ClassicEditor, Essentials, GeneralHtmlSupport, Paragraph,
+    ClassicEditor, Essentials, Paragraph,
 } from 'ckeditor5'
 
 import 'ckeditor5/ckeditor5.css'
@@ -31,8 +31,7 @@ export default function AboutEditor({ content, setContent }: EditorProps) {
                         Alignment, Font,
                         Essentials, Paragraph,
                         Bold, Italic, Strikethrough, Subscript, Superscript, Highlight,
-                        Emoji, Mention, AutoLink, Link, SpecialCharacters, SpecialCharactersEssentials,
-                        GeneralHtmlSupport
+                        Emoji, Mention, AutoLink, Link, SpecialCharacters, SpecialCharactersEssentials
                     ],
                     toolbar: {
                         items: [

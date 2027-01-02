@@ -39,7 +39,6 @@ export const system = (): Section => ({
     title: 'System',
     actions: [
         commandAction('Backup database', ManageCommandEnum.BACKUP, 'Sure to backup database? This will override cloud database', 'Database backup submitted'),
-        commandAction('Reset database', ManageCommandEnum.RESTORE, 'Sure to reset database? Re-downloads the cloud backup and restarts the service.', 'Database reset submitted', true),
         commandAction('Rebuild search index', ManageCommandEnum.REBUILD_SEARCH_INDEX, 'Sure to rebuild the search index?', 'Search index rebuilt'),
         commandAction('Restart service', ManageCommandEnum.RESTART, 'Sure to restart the service?', 'Service restart submitted'),
     ],

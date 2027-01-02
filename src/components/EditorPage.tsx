@@ -21,7 +21,7 @@ import {PostStatusEnum, TagTypeEnum} from "@/model/enum.ts"
 import {DownOutlined, LoadingOutlined, PlusOutlined, UpOutlined} from "@ant-design/icons"
 import ImgCrop from "antd-img-crop"
 import {useNavigate, useParams} from "react-router-dom"
-import {beforeUpload} from '@/common.ts'
+import {beforeUpload, DRAFT_PREFIX} from '@/common.ts'
 import {PostEditor as CKEditor} from './CKEditor'
 
 const { TextArea } = Input
@@ -64,7 +64,7 @@ const tagKey = (tags: TagItem[]) =>
 const serialize = (d: Draft) =>
     JSON.stringify([d.title, d.preview, d.content, d.status, d.category?.value, tagKey(d.tags), d.coverId])
 
-const draftKey = (postId: number) => `draft:${postId}`
+const draftKey = (postId: number) => `${DRAFT_PREFIX}${postId}`
 
 type StoredDraft = { draft: Draft, time: number }
 

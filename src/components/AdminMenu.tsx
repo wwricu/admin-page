@@ -14,7 +14,7 @@ import {PostDetailVO} from "@/model/response.ts"
 import {createPostAPI} from "@/api/post.ts"
 import {newTag} from "@/api/tag.ts"
 import {TagTypeEnum} from "@/model/enum.ts"
-import {useRefresh} from "@/common.ts"
+import {clearDrafts, useRefresh} from "@/common.ts"
 
 const AdminMenu: React.FC = () => {
     const navigate = useNavigate()
@@ -102,7 +102,7 @@ const AdminMenu: React.FC = () => {
             />
             <Flex vertical justify='flex-end'>
                 <Divider/>
-                <Button style={{marginLeft: 16, marginRight: 16, marginBottom: 20}} onClick={() => logoutAPI().then(() => navigate('/login')).catch(() => {})}>Logout</Button>
+                <Button style={{marginLeft: 16, marginRight: 16, marginBottom: 20}} onClick={() => logoutAPI().then(() => { clearDrafts(); navigate('/login') }).catch(() => {})}>Logout</Button>
             </Flex>
             <Modal
                 title={creatingName === 'category' ? 'New Category' : 'New Tag'}
