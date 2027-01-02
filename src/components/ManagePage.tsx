@@ -18,11 +18,10 @@ export default function ManagePage() {
 
     const loadTotpEnforce = () => getValueAPI(ConfigKeyEnum.TOTP_ENFORCE)
         .then((value) => setTotpEnforce(value !== null))
-        .catch(() => {})
 
     useEffect(() => {
         document.title = 'Admin - Management - wwr.icu'
-        loadTotpEnforce()
+        loadTotpEnforce().catch(() => {})
     }, [])
 
     const ui: Ui = {

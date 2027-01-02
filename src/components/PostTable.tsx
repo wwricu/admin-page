@@ -22,12 +22,14 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
     const navigate = useNavigate()
 
     const reqRef = useRef(0)
+    const queryRef = useRef({pageIndex: 1, pageSize: 10, category: null as string | null, tagList: [] as string[]})
     const updatePostPage = (
-        pageIndex: number = 1,
-        pageSize: number = 10,
-        categoryFilter: string | null = category,
-        tagFilter: string[] = tagList
+        pageIndex: number = queryRef.current.pageIndex,
+        pageSize: number = queryRef.current.pageSize,
+        categoryFilter: string | null = queryRef.current.category,
+        tagFilter: string[] = queryRef.current.tagList
     ) => {
+        queryRef.current = {pageIndex, pageSize, category: categoryFilter, tagList: tagFilter}
         const req = ++reqRef.current
         setLoading(true)
         getAllPost({
@@ -38,6 +40,10 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
             tag_list: tagFilter
         }).then((res: PageVO<PostPreviewVO>) => {
             if (req !== reqRef.current) return
+            if (res.data.length === 0 && pageIndex > 1) {
+                updatePostPage(pageIndex - 1, pageSize, categoryFilter, tagFilter)
+                return
+            }
             setList(res.data)
             setCount(res.count)
             setPageIndex(pageIndex)
@@ -50,10 +56,10 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
     const onTableChange: NonNullable<TableProps<PostPreviewVO>['onChange']> = (pagination, filters) => {
         const nextCategory = (filters.category?.[0] as string | undefined) ?? null
         const nextTagList = (filters.tag_list ?? []) as string[]
-        const filterChanged = nextCategory !== category || nextTagList.join() !== tagList.join()
+        const filterChanged = nextCategory !== queryRef.current.category || nextTagList.join() !== queryRef.current.tagList.join()
         updatePostPage(
-            filterChanged ? 1 : pagination.current ?? 1,
-            pagination.pageSize ?? pageSize,
+            filterChanged ? 1 : pagination.current ?? queryRef.current.pageIndex,
+            pagination.pageSize ?? queryRef.current.pageSize,
             nextCategory,
             nextTagList
         )
@@ -74,7 +80,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
 
     useEffect(() => {
         document.title = `Admin - ${postStatus === PostStatusEnum.PUBLISHED ? 'Published Posts' : 'Draft Posts'} - wwr.icu`
-        updatePostPage(1, pageSize)
+        updatePostPage(1, pageSize, null, [])
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [postStatus])
 
@@ -168,7 +174,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                                         PostStatusEnum.PUBLISHED
                                     ).then(() => {
                                         message.success('success').then()
-                                        updatePostPage(pageIndex, pageSize)
+                                        updatePostPage()
                                     }).catch(() => {})
                                 }}
                             >
@@ -184,7 +190,7 @@ export default function AdminPostPage({postStatus}: { postStatus: PostStatusEnum
                                     onConfirm={() =>
                                         deletePostAPI(postDetailVO.id).then(() => {
                                             message.success('success').then()
-                                            updatePostPage(pageIndex, pageSize)
+                                            updatePostPage()
                                         }).catch(() => {})
                                 }>
                                     <Button variant='solid' color='danger' size='small'>Delete</Button>

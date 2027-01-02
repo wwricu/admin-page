@@ -151,12 +151,18 @@ const SharePage: React.FC = () => {
     const [pageIndex, setPageIndex] = useState<number>(1)
     const [pageSize, setPageSize] = useState<number>(10)
     const reqRef = useRef(0)
+    const queryRef = useRef({pageIndex: 1, pageSize: 10})
 
-    const updateSharePage = (pageIndex: number = 1, pageSize: number = 10) => {
+    const updateSharePage = (pageIndex: number = queryRef.current.pageIndex, pageSize: number = queryRef.current.pageSize) => {
+        queryRef.current = {pageIndex, pageSize}
         const req = ++reqRef.current
         setLoading(true)
         shareListAPI(pageIndex, pageSize).then((res: PageVO<ShareInfoVO>) => {
             if (req !== reqRef.current) return
+            if (res.data.length === 0 && pageIndex > 1) {
+                updateSharePage(pageIndex - 1, pageSize)
+                return
+            }
             setShareList(res.data)
             setCount(res.count)
             setPageIndex(pageIndex)
@@ -298,7 +304,7 @@ const SharePage: React.FC = () => {
                                 onConfirm={() =>
                                     shareDeleteAPI(share.key).then(() => {
                                         messageApi.success(`${displayName(share)} deleted`).then()
-                                        updateSharePage(pageIndex, pageSize)
+                                        updateSharePage()
                                     }).catch(() => {})
                                 }
                             >

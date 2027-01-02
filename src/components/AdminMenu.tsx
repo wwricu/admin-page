@@ -20,6 +20,7 @@ const AdminMenu: React.FC = () => {
     const navigate = useNavigate()
     const location = useLocation()
     const [creatingName, setCreatingName] = useState<'category' | 'tag' | null>(null)
+    const [creating, setCreating] = useState(false)
     const [inputValue, setInputValue] = useState<string>('')
     const createRef = useRef(0)
     const { modal } = AntdApp.useApp()
@@ -108,13 +109,17 @@ const AdminMenu: React.FC = () => {
                 closable={false}
                 open={creatingName !== null}
                 onCancel={() => { createRef.current++; setCreatingName(null) }}
+                confirmLoading={creating}
                 onOk={() => {
-                    if (!inputValue) {
+                    const name = inputValue.trim()
+                    if (!name) {
                         message.error('Please enter name', 1).then()
                         return
                     }
+                    if (creating) return
+                    setCreating(true)
                     const req = ++createRef.current
-                    newTag({ name: inputValue, type: creatingName === 'category' ? TagTypeEnum.POST_CAT : TagTypeEnum.POST_TAG }).then(() => {
+                    newTag({ name, type: creatingName === 'category' ? TagTypeEnum.POST_CAT : TagTypeEnum.POST_TAG }).then(() => {
                         if (req !== createRef.current) return
                         setInputValue('')
                         message.success('success', 2).then()
@@ -123,7 +128,7 @@ const AdminMenu: React.FC = () => {
                             refresh.triggerRefresh()
                         }
                         setCreatingName(null)
-                    }).catch(() => {})
+                    }).catch(() => {}).finally(() => setCreating(false))
                 }}
             >
                 <Input

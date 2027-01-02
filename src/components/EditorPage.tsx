@@ -98,7 +98,9 @@ export default function EditorPage() {
     const [loadFailed, setLoadFailed] = useState(false)
     const [restorable, setRestorable] = useState<(StoredDraft & { remoteTime: number }) | null>(null)
     const [loadedKey, setLoadedKey] = useState('')
+    const [saving, setSaving] = useState(false)
     const loadRef = useRef(0)
+    const savingRef = useRef(false)
     const { id } = useParams()
     const navigate = useNavigate()
     const postId = Number(id)
@@ -125,22 +127,29 @@ export default function EditorPage() {
     }
 
     const save = async () => {
+        if (savingRef.current) return
+        savingRef.current = true
+        setSaving(true)
+        const snapshot = draft
         const postUpdateRO: PostUpdateRO = {
             id: postId,
-            title: draft.title,
-            cover_id: draft.coverId,
-            content: draft.content,
-            preview: draft.preview,
-            category_id: draft.category?.value,
-            tag_id_list: draft.tags.map((tagItem) => tagItem.value)
+            title: snapshot.title,
+            cover_id: snapshot.coverId,
+            content: snapshot.content,
+            preview: snapshot.preview,
+            category_id: snapshot.category?.value,
+            tag_id_list: snapshot.tags.map((tagItem) => tagItem.value)
         }
         try {
             await updatePostDetailAPI(postUpdateRO)
         } catch {
             return // already toasted in the http layer
+        } finally {
+            savingRef.current = false
+            setSaving(false)
         }
-        if (serialize(draftRef.current) === serialize(draft)) {
-            setLoadedKey(serialize(draft))
+        if (serialize(draftRef.current) === serialize(snapshot)) {
+            setLoadedKey(serialize(snapshot))
             clearDraft(postId)
             setRestorable(null)
         }
@@ -324,7 +333,7 @@ export default function EditorPage() {
                                     style={{ flex: '1 1 0' }}
                                     variant='solid'
                                     color={draft.status === PostStatusEnum.DRAFT ? 'primary' : 'danger'}
-                                    onClick={save} disabled={loading || restorable !== null}
+                                    onClick={save} disabled={loading || saving || restorable !== null}
                                 >
                                     Save {draft.status} post
                                 </Button>

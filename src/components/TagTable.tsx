@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {Button, Form, Input, message, Popconfirm, Space, Table} from 'antd'
 import type {TableProps} from 'antd'
 import {TagVO} from "@/model/response"
@@ -12,14 +12,19 @@ export default function TagTable ({ tagType }: { tagType: TagTypeEnum }) {
     const [data, setData] = useState<TagVO[]>([])
     const [editingKey, setEditingKey] = useState<number | undefined>()
     const [loading, setLoading] = useState(false)
+    const reqRef = useRef(0)
     const isEditing = (tag: TagVO) => tag.id === editingKey
     const [messageApi, contextHolder] = message.useMessage()
     const refresh = useRefresh()
 
     useEffect(() => {
         document.title = `Admin - ${tagType === TagTypeEnum.POST_CAT ? 'Post Categories' : 'Post Tags'} - wwr.icu`
+        const req = ++reqRef.current
         setLoading(true)
-        getAllTag(tagType).then(setData).catch(() => {}).finally(() => setLoading(false))
+        getAllTag(tagType).then((data: TagVO[]) => {
+            if (req !== reqRef.current) return
+            setData(data)
+        }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
         setEditingKey(undefined)
     }, [tagType, refresh])
 

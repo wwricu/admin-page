@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import {Button, message, Popconfirm, Space, Table, Tooltip} from 'antd'
 import {TrashBinVO} from "@/model/response.ts"
 import {trashEditAPI, trashGetAllAPI} from "@/api/manage.ts"
@@ -10,12 +10,15 @@ const TrashBinPage: React.FC = () => {
     const [messageApi, messageContextHolder] = message.useMessage()
     const [trashBinVOList, setTrashBinVOList] = useState<TrashBinVO[]>([])
     const [loading, setLoading] = useState(false)
+    const reqRef = useRef(0)
 
     const getAllTrashBinVO = () => {
+        const req = ++reqRef.current
         setLoading(true)
         trashGetAllAPI().then((data: TrashBinVO[]) => {
+            if (req !== reqRef.current) return
             setTrashBinVOList(data)
-        }).catch(() => {}).finally(() => setLoading(false))
+        }).catch(() => {}).finally(() => { if (req === reqRef.current) setLoading(false) })
     }
 
     useEffect(() => {
